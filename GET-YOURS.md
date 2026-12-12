@@ -46,5 +46,5 @@ Copy [templates/VOICE.md](templates/VOICE.md), fill in what is true, delete the 
 ## Check it
 
 ```bash
-npx github:moshpit-labs/VOICE.md check ~/VOICE.md
+npx voicemd check ~/VOICE.md
 ```
