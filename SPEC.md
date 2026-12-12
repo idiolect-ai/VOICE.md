@@ -162,20 +162,21 @@ An agent that finds a VOICE.md MUST use it for writing the person sends as thems
 
 `schema/vocabulary.json` is the normative list. It has three parts.
 
-**Families.** Dimensions fall into six families:
+**Families.** Dimensions fall into seven families:
 
 | Family | Covers |
 | --- | --- |
 | `voice` | How the writer sounds: rhythm, certainty, tone, persona, humour, where the point goes, how a piece opens and closes |
 | `acts` | How the writer performs speech acts: asking, thanking, offering, apologising, refusing, disagreeing |
+| `reasoning` | How the writer argues and explains: weighing options, examples and analogies, glossing terms |
 | `form` | The shape of a piece: greeting, sign-off, length, layout, emoji, links, mentions, hashtags |
 | `marks` | Punctuation, spelling and typography |
 | `words` | Favourite words, own terms and avoided words |
 | `rule` | A rule the person stated that no other dimension names |
 
-**Dimensions.** 52 named dimensions, each with an id (`refusal-reason`), a family, a description, and where the values are a closed set, the values (`contractions`: contracted, full, mixed). The `acts` family follows speech act theory (Searle) and politeness theory (Brown and Levinson): `ask-cushion` is the negative-politeness hedge, `ask-thanks-ahead` the pre-emptive thanks.
+**Dimensions.** 57 named dimensions, each with an id (`refusal-reason`), a family, a description, and where the values are a closed set, the values (`contractions`: contracted, full, mixed). The `acts` family follows speech act theory (Searle) and politeness theory (Brown and Levinson): `ask-cushion` is the negative-politeness hedge, `ask-thanks-ahead` the pre-emptive thanks.
 
-**Coverage.** Each dimension carries its coverage: the share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on it. Coverage shows which dimensions real writers need. For example: `rule` 0.75, `length` 0.63, `rhythm` 0.63, `mark-rate` 0.63, `greeting` 0.47, `refusal-reason` 0.14, `avoided-word` 0.01. Coverage is a lower bound. New dimensions SHOULD come with coverage evidence of the same kind.
+**Coverage.** Each dimension carries its coverage: the share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on it. Coverage shows which dimensions real writers need. For example: `rule` 0.75, `length` 0.63, `rhythm` 0.63, `mark-rate` 0.63, `greeting` 0.47, `refusal-reason` 0.14, `avoided-word` 0.01. Coverage is a lower bound. Five dimensions (the `reasoning` family, `register-shift`, `known-slips`) come from what people wrote by hand and have no profile coverage yet. New dimensions SHOULD come with evidence of either kind.
 
 **Situation facets.** A line holds everywhere unless it names facets. The facets follow register analysis (Biber and Conrad, *Register, Genre and Style*):
 

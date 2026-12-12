@@ -86,7 +86,7 @@ test("every dimension in the vocabulary is unique and in a known family", () => 
   const families = new Set(vocabulary.families.map((f) => f.id));
   for (const d of vocabulary.dimensions) {
     assert.ok(families.has(d.family), d.id);
-    assert.ok(d.coverage >= 0 && d.coverage <= 1, d.id);
+    assert.ok(d.coverage === null ? Boolean(d.evidence) : d.coverage >= 0 && d.coverage <= 1, d.id);
   }
 });
 

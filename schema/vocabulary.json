@@ -2,7 +2,7 @@
   "$id": "urn:voicemd:vocabulary:0.1",
   "version": "0.1",
   "description": "The Idiolect vocabulary: named dimensions of how one person writes. A VOICE.md line or an Idiolect document statement MAY name the dimension it describes.",
-  "coverage_note": "coverage = share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on this dimension, counted in the profile part where it is most common, so it is a lower bound. It shows which dimensions real writers need, not how often each appears in text.",
+  "coverage_note": "coverage = share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on this dimension, counted in the profile part where it is most common, so it is a lower bound. It shows which dimensions real writers need, not how often each appears in text. A null coverage means the dimension comes from hand-written files and has not been measured in profiles yet.",
   "families": [
     {
       "id": "voice",
@@ -11,6 +11,10 @@
     {
       "id": "acts",
       "description": "How the writer performs speech acts: asking, thanking, offering, apologising, refusing, disagreeing."
+    },
+    {
+      "id": "reasoning",
+      "description": "How the writer argues and explains: weighing options, using examples and analogies, glossing terms."
     },
     {
       "id": "form",
@@ -514,6 +518,41 @@
       "family": "rule",
       "description": "A rule the person stated that no other dimension names. Always marked (said).",
       "coverage": 0.75
+    },
+    {
+      "id": "weighs-options",
+      "family": "reasoning",
+      "description": "Lays out options and trade-offs before landing on a view, or states a view straight.",
+      "coverage": null,
+      "evidence": "Found in hand-written VOICE.md files (lorisleiva, carloscuesta, December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "uses-examples",
+      "family": "reasoning",
+      "description": "Backs claims with concrete examples, analogies or references, or keeps to plain claims.",
+      "coverage": null,
+      "evidence": "Found in hand-written VOICE.md files (lorisleiva, carloscuesta, December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "glosses-terms",
+      "family": "reasoning",
+      "description": "Explains terms inline (\"i.e.\", \"e.g.\") or assumes the reader knows them.",
+      "coverage": null,
+      "evidence": "Found in hand-written VOICE.md files (lorisleiva, carloscuesta, December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "register-shift",
+      "family": "voice",
+      "description": "How the writing changes under pressure: escalating a complaint, delivering bad news, being criticised.",
+      "coverage": null,
+      "evidence": "Found in hand-written VOICE.md files (lorisleiva, carloscuesta, December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "known-slips",
+      "family": "marks",
+      "description": "Personal slips and typos the writer makes that an agent must not copy.",
+      "coverage": null,
+      "evidence": "Found in hand-written VOICE.md files (lorisleiva, carloscuesta, December 2026); not yet measured in profiles."
     }
   ]
 }

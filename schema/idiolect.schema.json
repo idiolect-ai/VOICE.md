@@ -98,7 +98,7 @@
           },
           "dimension": {
             "type": "string",
-            "pattern": "^(rhythm|certainty|point-position|opening-move|closing-move|gives-reason|tone|persona|engagement|humour|content|ask-form|ask-please|ask-reason|ask-cushion|ask-thanks-ahead|thanks-form|offer-form|apology-word|apology-explains|refusal-directness|refusal-reason|refusal-regret|refusal-alternative|disagreement-form|disagreement-reason|greeting|sign-off|length|formatting|emoji|links|mentions|hashtags|hashtag-place|spelling|contractions|sentence-start|first-person-i|message-ending|end-mark-repeat|space-after-end|space-before-mark|numbers|apostrophe|quotation-marks|opening-mark|mark-rate|pet-word|own-term|avoided-word|rule|x-[a-z0-9]+(-[a-z0-9]+)+)$"
+            "pattern": "^(rhythm|certainty|point-position|opening-move|closing-move|gives-reason|tone|persona|engagement|humour|content|ask-form|ask-please|ask-reason|ask-cushion|ask-thanks-ahead|thanks-form|offer-form|apology-word|apology-explains|refusal-directness|refusal-reason|refusal-regret|refusal-alternative|disagreement-form|disagreement-reason|greeting|sign-off|length|formatting|emoji|links|mentions|hashtags|hashtag-place|spelling|contractions|sentence-start|first-person-i|message-ending|end-mark-repeat|space-after-end|space-before-mark|numbers|apostrophe|quotation-marks|opening-mark|mark-rate|pet-word|own-term|avoided-word|rule|known-slips|register-shift|glosses-terms|uses-examples|weighs-options|x-[a-z0-9]+(-[a-z0-9]+)+)$"
           },
           "where": {
             "type": "object",
