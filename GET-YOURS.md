@@ -15,6 +15,7 @@ following the spec at https://github.com/moshpit-labs/voice.md/blob/main/SPEC.md
 - Merge lines that say the same thing. When two lines conflict, keep the more specific one.
 - Put kinds of writing in their own sections (## Email, ## Chat, ...) and situations in ###.
 - Keep ## Summary under 1,500 characters and the whole file under 2,000 words.
+- Leave out habits marked "not sure yet" unless the rest of the profile backs them.
 - Leave out my example pieces and anything that names another person.
 
 Show me the file, then save it as ~/VOICE.md when I say yes.
