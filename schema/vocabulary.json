@@ -1,0 +1,519 @@
+{
+  "$id": "urn:voicemd:vocabulary:0.1",
+  "version": "0.1",
+  "description": "The Idiolect vocabulary: named dimensions of how one person writes. A VOICE.md line or an Idiolect document statement MAY name the dimension it describes.",
+  "coverage_note": "coverage = share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on this dimension, counted in the profile part where it is most common, so it is a lower bound. It shows which dimensions real writers need, not how often each appears in text.",
+  "families": [
+    {
+      "id": "voice",
+      "description": "How the writer sounds: rhythm, certainty, tone, where the point goes."
+    },
+    {
+      "id": "acts",
+      "description": "How the writer performs speech acts: asking, thanking, offering, apologising, refusing, disagreeing."
+    },
+    {
+      "id": "form",
+      "description": "The shape of a piece: greeting, sign-off, length, layout and platform conventions."
+    },
+    {
+      "id": "marks",
+      "description": "Punctuation, spelling and typography."
+    },
+    {
+      "id": "words",
+      "description": "Vocabulary: the writer's favourite, own and banned words."
+    },
+    {
+      "id": "rule",
+      "description": "Stated rules that fit no named dimension."
+    }
+  ],
+  "situation": {
+    "description": "Facets that say where a line holds. They follow register analysis (Biber and Conrad, Register, Genre and Style, 2009). A line with no facets holds everywhere.",
+    "facets": [
+      {
+        "id": "writing",
+        "description": "The kind of piece, as a schema.org CreativeWork type.",
+        "values": [
+          "EmailMessage",
+          "Message",
+          "SocialMediaPosting",
+          "BlogPosting",
+          "DiscussionForumPosting",
+          "Comment",
+          "Article",
+          "NewsArticle",
+          "Report",
+          "ScholarlyArticle",
+          "Review",
+          "Recipe",
+          "HowTo",
+          "Book",
+          "Chapter",
+          "Thesis",
+          "Legislation"
+        ]
+      },
+      {
+        "id": "exchange",
+        "description": "A turn in a live back-and-forth, or a piece that stands alone.",
+        "values": [
+          "live",
+          "standalone"
+        ]
+      },
+      {
+        "id": "planning",
+        "description": "Dashed off, or planned and revised.",
+        "values": [
+          "spontaneous",
+          "planned"
+        ]
+      },
+      {
+        "id": "reach",
+        "description": "Written for one reader or many.",
+        "values": [
+          "one",
+          "many"
+        ]
+      },
+      {
+        "id": "visibility",
+        "description": "Read in private or in public.",
+        "values": [
+          "private",
+          "public"
+        ]
+      },
+      {
+        "id": "power",
+        "description": "Where the writer stands relative to the reader.",
+        "values": [
+          "up",
+          "across",
+          "down"
+        ]
+      },
+      {
+        "id": "contact",
+        "description": "How often and how closely writer and reader deal with each other.",
+        "values": [
+          "close",
+          "occasional",
+          "distant"
+        ]
+      },
+      {
+        "id": "purpose",
+        "description": "Communicative purpose, from the CORE register scheme.",
+        "values": [
+          "narrative",
+          "informational_description",
+          "opinion",
+          "how_to",
+          "informational_persuasion",
+          "lyrical"
+        ]
+      },
+      {
+        "id": "languages",
+        "description": "BCP 47 tags; code-mixed writing names up to three, the grammar language first."
+      },
+      {
+        "id": "when",
+        "description": "A free-text occasion when no facet fits (\"vendor follow-ups\")."
+      }
+    ]
+  },
+  "dimensions": [
+    {
+      "id": "rhythm",
+      "family": "voice",
+      "description": "Sentence and paragraph length, and how much they vary.",
+      "coverage": 0.63
+    },
+    {
+      "id": "certainty",
+      "family": "voice",
+      "description": "How sure the writer sounds: hedged, plain or firm, and how they separate what is known from what is expected.",
+      "coverage": 0.6
+    },
+    {
+      "id": "point-position",
+      "family": "voice",
+      "description": "Where the main point sits: first, or after context and reasons.",
+      "values": [
+        "first",
+        "after-context"
+      ],
+      "coverage": 0.5
+    },
+    {
+      "id": "opening-move",
+      "family": "voice",
+      "description": "How the body starts after any greeting: the point, context, an aside or a joke.",
+      "values": [
+        "point",
+        "context",
+        "aside",
+        "joke",
+        "thanks"
+      ],
+      "coverage": 0.49
+    },
+    {
+      "id": "closing-move",
+      "family": "voice",
+      "description": "How the body ends before any sign-off: a next step, thanks, a feeling or a summary.",
+      "values": [
+        "next-step",
+        "thanks",
+        "feeling",
+        "summary"
+      ],
+      "coverage": 0.43
+    },
+    {
+      "id": "gives-reason",
+      "family": "voice",
+      "description": "Whether the writer gives a reason for their point.",
+      "coverage": 0.51
+    },
+    {
+      "id": "tone",
+      "family": "voice",
+      "description": "Overall tone: warm, dry, blunt, formal, playful, and when it shifts.",
+      "coverage": 0.35
+    },
+    {
+      "id": "persona",
+      "family": "voice",
+      "description": "Who the writer speaks as: personally accountable, part of a team, an expert.",
+      "coverage": 0.33
+    },
+    {
+      "id": "engagement",
+      "family": "voice",
+      "description": "How the writer brings the reader in: shared history, choices, questions.",
+      "coverage": 0.32
+    },
+    {
+      "id": "humour",
+      "family": "voice",
+      "description": "Whether and how the writer jokes: dry one-liners, self-deprecation, teasing.",
+      "coverage": 0.15
+    },
+    {
+      "id": "content",
+      "family": "voice",
+      "description": "What the writer habitually includes or leaves out in a situation.",
+      "coverage": 0.34
+    },
+    {
+      "id": "ask-form",
+      "family": "acts",
+      "description": "How a request is phrased: a direct imperative, a question, or a statement of need.",
+      "values": [
+        "imperative",
+        "question",
+        "statement"
+      ],
+      "coverage": 0.41
+    },
+    {
+      "id": "ask-please",
+      "family": "acts",
+      "description": "Whether requests carry \"please\".",
+      "coverage": 0.45
+    },
+    {
+      "id": "ask-reason",
+      "family": "acts",
+      "description": "Whether requests come with a reason.",
+      "coverage": 0.44
+    },
+    {
+      "id": "ask-cushion",
+      "family": "acts",
+      "description": "Whether requests give the reader an out (\"if you have time\", \"no worries if not\").",
+      "coverage": 0.46
+    },
+    {
+      "id": "ask-thanks-ahead",
+      "family": "acts",
+      "description": "Whether the writer thanks the reader before they have done what was asked.",
+      "coverage": 0.46
+    },
+    {
+      "id": "thanks-form",
+      "family": "acts",
+      "description": "How the writer thanks: briefly, warmly, or for something specific.",
+      "values": [
+        "brief",
+        "warm",
+        "specific"
+      ],
+      "coverage": 0.28
+    },
+    {
+      "id": "offer-form",
+      "family": "acts",
+      "description": "How the writer offers help: \"I'll send it\" or \"happy to send it if useful\".",
+      "values": [
+        "commit",
+        "conditional"
+      ],
+      "coverage": 0.31
+    },
+    {
+      "id": "apology-word",
+      "family": "acts",
+      "description": "How the writer apologises: \"sorry\", \"apologies\", \"my bad\".",
+      "coverage": 0.13
+    },
+    {
+      "id": "apology-explains",
+      "family": "acts",
+      "description": "Whether an apology comes with an explanation.",
+      "coverage": 0.12
+    },
+    {
+      "id": "refusal-directness",
+      "family": "acts",
+      "description": "Whether a refusal says \"I can't\" outright or implies it.",
+      "coverage": 0.14
+    },
+    {
+      "id": "refusal-reason",
+      "family": "acts",
+      "description": "Whether a refusal gives a reason.",
+      "coverage": 0.14
+    },
+    {
+      "id": "refusal-regret",
+      "family": "acts",
+      "description": "Whether a refusal says sorry or unfortunately.",
+      "coverage": 0.14
+    },
+    {
+      "id": "refusal-alternative",
+      "family": "acts",
+      "description": "Whether a refusal offers another option or a later time.",
+      "coverage": 0.14
+    },
+    {
+      "id": "disagreement-form",
+      "family": "acts",
+      "description": "How the writer disagrees: directly, softened, or by asking a question.",
+      "values": [
+        "direct",
+        "softened",
+        "question"
+      ],
+      "coverage": 0.12
+    },
+    {
+      "id": "disagreement-reason",
+      "family": "acts",
+      "description": "Whether a disagreement comes with a reason.",
+      "coverage": 0.12
+    },
+    {
+      "id": "greeting",
+      "family": "form",
+      "description": "How a piece opens: \"Hi <name>,\", \"Hey\", a bare name, or nothing.",
+      "coverage": 0.47
+    },
+    {
+      "id": "sign-off",
+      "family": "form",
+      "description": "How a piece ends: the closing word and the name, or nothing.",
+      "coverage": 0.47
+    },
+    {
+      "id": "length",
+      "family": "form",
+      "description": "Typical length of a piece of this kind.",
+      "coverage": 0.63
+    },
+    {
+      "id": "formatting",
+      "family": "form",
+      "description": "Paragraphing, lists, headings and line breaks.",
+      "coverage": 0.35
+    },
+    {
+      "id": "emoji",
+      "family": "form",
+      "description": "Whether and how often emoji appear.",
+      "coverage": 0.62
+    },
+    {
+      "id": "links",
+      "family": "form",
+      "description": "How links are placed and introduced.",
+      "coverage": 0.07
+    },
+    {
+      "id": "mentions",
+      "family": "form",
+      "description": "How people and accounts are mentioned (@name).",
+      "coverage": 0.03
+    },
+    {
+      "id": "hashtags",
+      "family": "form",
+      "description": "Whether hashtags are used.",
+      "coverage": 0.01
+    },
+    {
+      "id": "hashtag-place",
+      "family": "form",
+      "description": "Where hashtags go: inline or at the end.",
+      "values": [
+        "inline",
+        "end"
+      ],
+      "coverage": 0.02
+    },
+    {
+      "id": "spelling",
+      "family": "marks",
+      "description": "Spelling variety, as a BCP 47 tag (en-GB, en-US).",
+      "coverage": 0.3
+    },
+    {
+      "id": "contractions",
+      "family": "marks",
+      "description": "Contractions (don't) or full forms (do not), or a mix.",
+      "values": [
+        "contracted",
+        "full",
+        "mixed"
+      ],
+      "coverage": 0.51
+    },
+    {
+      "id": "sentence-start",
+      "family": "marks",
+      "description": "Whether sentences start with a capital letter.",
+      "values": [
+        "capital",
+        "lower",
+        "mixed"
+      ],
+      "coverage": 0.62
+    },
+    {
+      "id": "first-person-i",
+      "family": "marks",
+      "description": "Whether the pronoun I is written as a capital.",
+      "values": [
+        "capital",
+        "lower"
+      ],
+      "coverage": 0.48
+    },
+    {
+      "id": "message-ending",
+      "family": "marks",
+      "description": "How a message ends: a full stop, no mark, an emoticon.",
+      "coverage": 0.59
+    },
+    {
+      "id": "end-mark-repeat",
+      "family": "marks",
+      "description": "Single or repeated ! and ? (\"!!\", \"??\").",
+      "values": [
+        "single",
+        "repeated"
+      ],
+      "coverage": 0.46
+    },
+    {
+      "id": "space-after-end",
+      "family": "marks",
+      "description": "One or two spaces after a full stop.",
+      "values": [
+        "one",
+        "two"
+      ],
+      "coverage": 0.57
+    },
+    {
+      "id": "space-before-mark",
+      "family": "marks",
+      "description": "Whether a space comes before ! ? : ; (as in French).",
+      "values": [
+        "none",
+        "space"
+      ],
+      "coverage": 0.51
+    },
+    {
+      "id": "numbers",
+      "family": "marks",
+      "description": "Numbers below ten as words or digits.",
+      "values": [
+        "words",
+        "digits",
+        "mixed"
+      ],
+      "coverage": 0.53
+    },
+    {
+      "id": "apostrophe",
+      "family": "marks",
+      "description": "Straight (') or curly (’) apostrophes.",
+      "values": [
+        "straight",
+        "curly"
+      ],
+      "coverage": 0.42
+    },
+    {
+      "id": "quotation-marks",
+      "family": "marks",
+      "description": "Which quotation marks: straight or curly, double or single.",
+      "coverage": 0.29
+    },
+    {
+      "id": "opening-mark",
+      "family": "marks",
+      "description": "Inverted opening marks (¿ ¡) where the language uses them.",
+      "coverage": 0.01
+    },
+    {
+      "id": "mark-rate",
+      "family": "marks",
+      "description": "How often a mark appears (exclamation marks, em dashes, semicolons, brackets, emoticons, ellipses, capitals for emphasis), including never.",
+      "coverage": 0.63
+    },
+    {
+      "id": "pet-word",
+      "family": "words",
+      "description": "Words and phrases the writer uses far more than most people.",
+      "coverage": 0.18
+    },
+    {
+      "id": "own-term",
+      "family": "words",
+      "description": "The writer's own terms, written their way (product names, house words).",
+      "coverage": 0.04
+    },
+    {
+      "id": "avoided-word",
+      "family": "words",
+      "description": "Words the writer never uses.",
+      "coverage": 0.01
+    },
+    {
+      "id": "rule",
+      "family": "rule",
+      "description": "A rule the person stated that no other dimension names. Always marked (said).",
+      "coverage": 0.75
+    }
+  ]
+}

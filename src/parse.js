@@ -1,0 +1,177 @@
+// Reads a VOICE.md into front matter, title and sections. No dependencies.
+
+export const STRENGTHS = ["always", "usually", "sometimes", "never"];
+
+const LINE = /^\s*[-*+]\s+(?:\*\*|__)?(Always|Usually|Sometimes|Never)(?:\*\*|__)?(?=[\s:.,]|$)[:\s]*(.*)$/i;
+const BULLET = /^\s*[-*+]\s+(.*)$/;
+const SAID = /\s*\(said\)\s*/i;
+const DIMENSION = /\s*\{([a-z][a-z0-9-]*)\}\s*$/;
+
+/** Parses the small YAML subset front matter uses: `key: value`, `[a, b]`, `{k: v}`, comments. */
+export function parseFrontMatter(block) {
+  const data = {};
+  const errors = [];
+  block.split("\n").forEach((raw, i) => {
+    const line = stripComment(raw).trimEnd();
+    if (!line.trim()) return;
+    const m = line.match(/^([A-Za-z][\w-]*)\s*:\s*(.*)$/);
+    if (!m) {
+      errors.push(`front matter line ${i + 2} is not "key: value": ${raw.trim()}`);
+      return;
+    }
+    data[m[1]] = parseValue(m[2].trim());
+  });
+  return { data, errors };
+}
+
+function stripComment(line) {
+  let quote = null;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quote) {
+      if (c === quote) quote = null;
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === "#" && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i);
+  }
+  return line;
+}
+
+function parseValue(v) {
+  if (v.startsWith("[") && v.endsWith("]")) {
+    const inner = v.slice(1, -1).trim();
+    return inner ? splitTop(inner).map((x) => unquote(x.trim())) : [];
+  }
+  if (v.startsWith("{") && v.endsWith("}")) {
+    const obj = {};
+    for (const pair of splitTop(v.slice(1, -1))) {
+      const k = pair.indexOf(":");
+      if (k > 0) obj[pair.slice(0, k).trim()] = parseValue(pair.slice(k + 1).trim());
+    }
+    return obj;
+  }
+  return unquote(v);
+}
+
+function splitTop(s) {
+  const out = [];
+  let depth = 0;
+  let quote = null;
+  let cur = "";
+  for (const c of s) {
+    if (quote) {
+      if (c === quote) quote = null;
+    } else if (c === '"' || c === "'") quote = c;
+    else if (c === "[" || c === "{") depth++;
+    else if (c === "]" || c === "}") depth--;
+    else if (c === "," && depth === 0) {
+      out.push(cur);
+      cur = "";
+      continue;
+    }
+    cur += c;
+  }
+  if (cur.trim()) out.push(cur);
+  return out;
+}
+
+function unquote(v) {
+  if (v.length >= 2 && (v[0] === '"' || v[0] === "'") && v.at(-1) === v[0]) return v.slice(1, -1);
+  return v;
+}
+
+/** Reads one bullet line: its strength word, text, (said) marker and {dimension} tag. */
+export function parseLine(raw) {
+  const strong = raw.match(LINE);
+  const bullet = raw.match(BULLET);
+  if (!strong && !bullet) return null;
+  let text = strong ? strong[2] : bullet[1];
+  const explicit = Boolean(strong);
+  const strength = strong ? strong[1].toLowerCase() : "usually";
+  let dimension = null;
+  const d = text.match(DIMENSION);
+  if (d) {
+    dimension = d[1];
+    text = text.replace(DIMENSION, "");
+  }
+  const said = SAID.test(text);
+  text = text.replace(SAID, " ").trim();
+  return { strength, explicit, text, said, dimension };
+}
+
+/**
+ * Parses a whole file. Returns front matter, the title, the use line, and sections with their
+ * sub-sections. Fenced code blocks are kept as text, never read as headings or lines.
+ */
+export function parse(source) {
+  const text = source.replace(/\r\n?/g, "\n").replace(/^﻿/, "");
+  const result = {
+    frontMatter: null,
+    frontMatterErrors: [],
+    title: null,
+    titleLine: null,
+    use: "",
+    sections: [],
+    words: countWords(text),
+  };
+  let body = text;
+  let offset = 0;
+  if (text.startsWith("---\n")) {
+    const end = text.indexOf("\n---", 4);
+    if (end === -1) {
+      result.frontMatterErrors.push("front matter starts with --- but never closes");
+    } else {
+      const fm = parseFrontMatter(text.slice(4, end));
+      result.frontMatter = fm.data;
+      result.frontMatterErrors = fm.errors;
+      const after = text.indexOf("\n", end + 4);
+      body = after === -1 ? "" : text.slice(after + 1);
+      offset = text.slice(0, text.length - body.length).split("\n").length - 1;
+    }
+  }
+  let section = null;
+  let sub = null;
+  let fenced = false;
+  body.split("\n").forEach((raw, i) => {
+    const lineNo = offset + i + 1;
+    if (/^\s*(```|~~~)/.test(raw)) fenced = !fenced;
+    const h = !fenced && raw.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/);
+    if (h && h[1].length === 1 && result.title === null) {
+      result.title = h[2];
+      result.titleLine = lineNo;
+      return;
+    }
+    if (h && h[1].length === 2) {
+      section = { heading: h[2], line: lineNo, text: "", lines: [], subsections: [] };
+      sub = null;
+      result.sections.push(section);
+      return;
+    }
+    if (h && h[1].length === 3 && section) {
+      sub = { heading: h[2], line: lineNo, text: "", lines: [] };
+      section.subsections.push(sub);
+      return;
+    }
+    const target = sub ?? section;
+    if (!target) {
+      if (result.title !== null) result.use += `${raw}\n`;
+      return;
+    }
+    target.text += `${raw}\n`;
+    if (!fenced) {
+      const parsed = parseLine(raw);
+      if (parsed) target.lines.push({ ...parsed, line: lineNo });
+    }
+  });
+  result.use = result.use.trim();
+  return result;
+}
+
+export function countWords(text) {
+  return (text.match(/\S+/g) ?? []).length;
+}
+
+/** The text of `## Summary`, for slots with a size cap. */
+export function summaryOf(parsed) {
+  const s = parsed.sections.find((x) => x.heading.toLowerCase() === "summary");
+  return s ? s.text.trim() : null;
+}

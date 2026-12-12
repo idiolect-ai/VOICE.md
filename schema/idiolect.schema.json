@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:voicemd:idiolect:0.1",
+  "title": "Idiolect document",
+  "description": "The structured form of a VOICE.md: how one person or team writes, as statements on named dimensions. Tools exchange this; agents read the Markdown rendering.",
+  "type": "object",
+  "required": [
+    "idiolect",
+    "statements"
+  ],
+  "properties": {
+    "idiolect": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]+$"
+    },
+    "kind": {
+      "enum": [
+        "personal",
+        "team"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+      }
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "source": {
+      "type": "string"
+    },
+    "refresh": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "terms": {
+      "enum": [
+        "open",
+        "attribution",
+        "prompt-only",
+        "restricted",
+        "none"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "covers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excludes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "strength",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "strength": {
+            "enum": [
+              "always",
+              "usually",
+              "sometimes",
+              "never"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The line as an agent should read it, without the strength word."
+          },
+          "said": {
+            "type": "boolean",
+            "description": "True when the person stated it themselves."
+          },
+          "dimension": {
+            "type": "string",
+            "pattern": "^(rhythm|certainty|point-position|opening-move|closing-move|gives-reason|tone|persona|engagement|humour|content|ask-form|ask-please|ask-reason|ask-cushion|ask-thanks-ahead|thanks-form|offer-form|apology-word|apology-explains|refusal-directness|refusal-reason|refusal-regret|refusal-alternative|disagreement-form|disagreement-reason|greeting|sign-off|length|formatting|emoji|links|mentions|hashtags|hashtag-place|spelling|contractions|sentence-start|first-person-i|message-ending|end-mark-repeat|space-after-end|space-before-mark|numbers|apostrophe|quotation-marks|opening-mark|mark-rate|pet-word|own-term|avoided-word|rule|x-[a-z0-9]+(-[a-z0-9]+)+)$"
+          },
+          "where": {
+            "type": "object",
+            "properties": {
+              "writing": {
+                "enum": [
+                  "EmailMessage",
+                  "Message",
+                  "SocialMediaPosting",
+                  "BlogPosting",
+                  "DiscussionForumPosting",
+                  "Comment",
+                  "Article",
+                  "NewsArticle",
+                  "Report",
+                  "ScholarlyArticle",
+                  "Review",
+                  "Recipe",
+                  "HowTo",
+                  "Book",
+                  "Chapter",
+                  "Thesis",
+                  "Legislation"
+                ]
+              },
+              "exchange": {
+                "enum": [
+                  "live",
+                  "standalone"
+                ]
+              },
+              "planning": {
+                "enum": [
+                  "spontaneous",
+                  "planned"
+                ]
+              },
+              "reach": {
+                "enum": [
+                  "one",
+                  "many"
+                ]
+              },
+              "visibility": {
+                "enum": [
+                  "private",
+                  "public"
+                ]
+              },
+              "power": {
+                "enum": [
+                  "up",
+                  "across",
+                  "down"
+                ]
+              },
+              "contact": {
+                "enum": [
+                  "close",
+                  "occasional",
+                  "distant"
+                ]
+              },
+              "purpose": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "narrative",
+                    "informational_description",
+                    "opinion",
+                    "how_to",
+                    "informational_persuasion",
+                    "lyrical"
+                  ]
+                },
+                "maxItems": 2
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                },
+                "maxItems": 3
+              },
+              "when": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": {}
+            }
+          }
+        },
+        "additionalProperties": false,
+        "patternProperties": {
+          "^x-": {}
+        }
+      }
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "heading": {
+            "type": "string"
+          },
+          "where": {
+            "type": "object",
+            "properties": {
+              "writing": {
+                "enum": [
+                  "EmailMessage",
+                  "Message",
+                  "SocialMediaPosting",
+                  "BlogPosting",
+                  "DiscussionForumPosting",
+                  "Comment",
+                  "Article",
+                  "NewsArticle",
+                  "Report",
+                  "ScholarlyArticle",
+                  "Review",
+                  "Recipe",
+                  "HowTo",
+                  "Book",
+                  "Chapter",
+                  "Thesis",
+                  "Legislation"
+                ]
+              },
+              "exchange": {
+                "enum": [
+                  "live",
+                  "standalone"
+                ]
+              },
+              "planning": {
+                "enum": [
+                  "spontaneous",
+                  "planned"
+                ]
+              },
+              "reach": {
+                "enum": [
+                  "one",
+                  "many"
+                ]
+              },
+              "visibility": {
+                "enum": [
+                  "private",
+                  "public"
+                ]
+              },
+              "power": {
+                "enum": [
+                  "up",
+                  "across",
+                  "down"
+                ]
+              },
+              "contact": {
+                "enum": [
+                  "close",
+                  "occasional",
+                  "distant"
+                ]
+              },
+              "purpose": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "narrative",
+                    "informational_description",
+                    "opinion",
+                    "how_to",
+                    "informational_persuasion",
+                    "lyrical"
+                  ]
+                },
+                "maxItems": 2
+              },
+              "languages": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+                },
+                "maxItems": 3
+              },
+              "when": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "additionalProperties": false,
+            "patternProperties": {
+              "^x-": {}
+            }
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-[a-z0-9]+(-[a-z0-9]+)*$": {}
+  },
+  "additionalProperties": false
+}

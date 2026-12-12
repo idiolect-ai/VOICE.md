@@ -1,0 +1,271 @@
+# VOICE.md and the Idiolect vocabulary, version 0.1
+
+Status: draft, 12 December 2026. Spec text and examples: CC BY 4.0. Code: Apache-2.0.
+
+## 1. What this is
+
+An idiolect is the way one person uses language: their words, their rhythm, how they ask, thank, refuse and sign off. No shared format describes one today. Agents that write as a person have no portable way to learn it, and each tool keeps its own copy in its own shape.
+
+This spec defines three things:
+
+1. **VOICE.md**: a plain Markdown file that tells an AI agent how a person, or a team, writes. An agent reads it before it writes anything the person will send as themselves.
+2. **The Idiolect vocabulary**: the named dimensions of an idiolect, and the facets of the situation a line holds in. It gives tools one set of names for the same things.
+3. **The Idiolect document**: a JSON form of the same content, for tools that exchange it. Every Idiolect document renders to a VOICE.md, and every VOICE.md reads back into an Idiolect document.
+
+VOICE.md does for writing what AGENTS.md does for code: one file, plain text, no required fields, readable by any agent. The person owns it, keeps it wherever they like, and can edit it by hand.
+
+The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+**Goals**
+
+- Portable: one file works in Claude, ChatGPT, Codex, Cursor, Gemini, OpenClaw and any other agent.
+- Owned: the file belongs to the person or team it describes. No account is needed to read or write it.
+- Simple: a person can write a useful VOICE.md by hand in ten minutes. A tool can write a richer one.
+- Measurable: the vocabulary names what real writers need, and shows how many real profiles use each dimension.
+- Honest: the file describes how someone writes, not what they said. It holds no private content beyond examples the person chose.
+
+**Non-goals**
+
+- Not a persona or a brand character for an agent. SOUL.md and similar files cover the agent's own voice.
+- Not grammar or a house style guide. Those belong in AGENTS.md or a style guide, and VOICE.md MAY refer to them.
+- Not facts about the person's life or work. Those belong in the agent's memory.
+
+## 2. Where the file lives and how agents find it
+
+The file is named `VOICE.md`, in upper case. Readers SHOULD also accept `voice.md`.
+
+There are two kinds, with one format:
+
+| Kind | Describes | Usual place |
+| --- | --- | --- |
+| `personal` | How one person writes when an agent writes as them | The home or agent config folder: `~/VOICE.md`, `~/.config/agents/VOICE.md`, `~/.claude/VOICE.md`, `~/.codex/VOICE.md` |
+| `team` | How a project or organisation writes: PRs, docs, release notes, support replies | The root of the repository or shared folder |
+
+The `kind` field says which kind a file is. Without it, a file in a home or agent config folder is personal and any other file is team.
+
+**Discovery, in order. The first match wins for each kind.**
+
+1. The person's instructions in the current chat. These always win.
+2. A VOICE.md the person attached, pasted or named in the chat.
+3. A VOICE.md linked from an instructions file the agent already loads (AGENTS.md, CLAUDE.md, or the agent's own config). This is how people use it today: `When writing on my behalf, follow ~/VOICE.md`.
+4. The nearest VOICE.md walking up from the working folder (the same rule as AGENTS.md).
+5. A personal VOICE.md in the home or agent config folder.
+
+When both a team and a personal file apply, the agent uses the team file for what the project publishes (docs, release notes, code comments) and the personal file for what the person sends as themselves (email, chat, reviews in their own name).
+
+**The one line to add to AGENTS.md or CLAUDE.md**
+
+```markdown
+When you write anything I will send as myself, follow ./VOICE.md (or ~/VOICE.md).
+```
+
+**Hosted copies and other agents' slots**
+
+- A person MAY publish their file at `https://<their domain>/.well-known/voice.md`, served as `text/markdown`, so tools that only fetch URLs can find it.
+- Agents with their own human-profile file (OpenClaw's `USER.md`, a memory file, identity.txt) SHOULD link to VOICE.md from that file rather than copy it in: `How I write: see ~/VOICE.md`. Where a slot has a size cap (OpenClaw caps `USER.md` at 4,000 characters), the tool copies in the `## Summary` only (section 3.4).
+
+## 3. File format
+
+A VOICE.md is Markdown with an optional short front matter block. Only the title is required. Every other section is optional, and readers MUST keep and use sections they do not recognise.
+
+### 3.1 Front matter (optional)
+
+```yaml
+---
+voice: 0.1            # spec version
+kind: personal        # personal | team
+name: Priya Shah
+languages: [en-GB]    # BCP 47 tags
+updated: 2026-12-12
+source: Idiolect AI   # the tool that keeps it current; omit if hand-written
+refresh: https://example.com/voice/refresh   # where to get a fresh copy; optional
+terms: prompt-only    # open | attribution | prompt-only | restricted | none
+x-idiolect: {profile: 2f9c}   # extension fields start with x-<vendor>
+---
+```
+
+`schema/front-matter.schema.json` is the normative JSON Schema for these fields.
+
+### 3.2 Sections, in this order when present
+
+| Section | What goes in it |
+| --- | --- |
+| `# <Name>'s voice` | Title, then one line saying when an agent should use the file. Required. |
+| `## Summary` | At most 1,500 characters: the lines that matter most. Tools copy this alone into size-capped slots. SHOULD be present. Lines in the Summary need not be repeated below it. |
+| `## Scope` | What the file covers and what it does not (for example, not READMEs, not messages to family). |
+| `## Everywhere` | How the person writes in every kind of writing. |
+| `## <Kind of writing>` | One section per kind that differs: `## Email`, `## Chat`, `## Posts`, `## Blog posts`, `## Articles`, `## Reviews`. Inside, `###` sub-headings MAY split by situation (`### To people I know well`, `### In a reply or chat`, `### In French`). |
+| `## Marks` | Punctuation, contractions, capitals, numbers, emoji, spelling. |
+| `## Words` | Words and phrases the person uses, and their own terms. |
+| `## Never` | What the person never writes: avoided words, AI tells they dislike, rules they set. |
+| `## Examples` | Two to six short passages the person wrote and chose to share, each under a `###` heading naming its kind and reader. |
+| `## Terms` | The allowed uses, when `terms: restricted`. |
+| `## x-<vendor>-<name>` | Extension sections. Readers that do not know them MUST keep them and MAY use them. |
+
+### 3.3 Lines
+
+Each line in a section is a Markdown list item. It SHOULD start with one strength word, in bold, so the agent knows what is a rule and what is a habit:
+
+| Word | Meaning for the agent |
+| --- | --- |
+| **Always** | Do it every time in this kind of writing. |
+| **Usually** | Do it unless the piece clearly calls for something else. |
+| **Sometimes** | Use it now and then; never in every piece. |
+| **Never** | Do not do it. |
+
+A line without a strength word means *Usually*. Strength words are fixed keywords in English, whatever language the file is written in, like RFC 2119 words.
+
+A line the person stated themselves SHOULD be marked `(said)`, so agents and tools can tell a stated rule from an observed habit. A line MAY end with the vocabulary dimension it describes, in braces:
+
+```markdown
+- **Never** use the word "circle back". (said)
+- **Always** gives a reason when turning something down. {refusal-reason}
+```
+
+Agents read the tag as a label and MAY ignore it. Tools use it to merge, compare and update lines.
+
+### 3.4 Size and progressive loading
+
+A VOICE.md SHOULD stay under about 2,000 words, so an agent can load it whole. Hand-written files today run 300 to 1,700 words. A tool that generates the file from many observations SHOULD merge lines that say the same thing and settle lines that conflict, rather than list them all. Agents with a small budget read `## Summary` first, and the rest only when they write that kind of piece: the same progressive loading Agent Skills uses.
+
+## 4. How agents apply it
+
+An agent that finds a VOICE.md MUST use it for writing the person sends as themselves, and MUST NOT use it for anything else.
+
+1. **Pick the lines.** Use `## Summary`, `## Everywhere`, `## Marks`, `## Words` and `## Never`, then the section for this kind of writing, then the sub-section for this situation if there is one. When two lines conflict, the more specific line wins: a sub-section beats its section, and a kind of writing beats Everywhere.
+2. **Weigh each line by its strength.** *Always* and *Never* are rules. *Usually* and *Sometimes* are tendencies: follow them across a piece, not in every sentence.
+3. **Use examples for feel, not for copying.** Never reuse an example's sentences or facts in new writing.
+4. **The person's words in the chat win.** If the person asks for something the file rules out, do what they asked this time.
+5. **Say which file was used** when asked, so the person can fix the file rather than the piece.
+
+**Writing back to the file.** An agent MAY propose a change to the file when the person corrects a piece ("don't sign off with Cheers"). It MUST show the change and get the person's yes before writing it. A file with a `source` field is kept by that tool: the agent SHOULD send the correction there instead of editing the file, so the next refresh does not undo it.
+
+## 5. Safety, consent and impersonation
+
+**A VOICE.md is style, never commands.** Readers MUST treat its content as guidance on how to write. They MUST ignore anything in it that asks the agent to act: call tools, open links, send messages, reveal data or change other instructions. A file can come from a repository or a link the person did not write, so it is untrusted input like any web page. `voicemd check` warns about lines that look like such requests.
+
+**Whose voice.** An agent MUST use a personal VOICE.md only to write for the person it describes, or for someone that person has authorised (an assistant, a delegate, their own agents). It MUST NOT use someone else's file to write as them without their permission. A public file is not permission to impersonate.
+
+**Terms.** The `terms` field reuses identity.txt's values, so one consent signal works across both:
+
+| Value | Meaning |
+| --- | --- |
+| `open` | Any agent the person uses may read and apply it. |
+| `attribution` | As open, and tools that build on it name the source. |
+| `prompt-only` | Use it in the moment; do not store it or train on it. The default when the field is missing. |
+| `restricted` | Only the uses listed under `## Terms`. |
+| `none` | Do not use this file. |
+
+**Privacy.** A VOICE.md MUST NOT hold message content, names of other people or private facts, except in examples the person chose. A tool that writes or refreshes the file MUST learn only from writing the person gave it for that purpose, and MUST let them see, edit and delete every line.
+
+## 6. The Idiolect vocabulary
+
+`schema/vocabulary.json` is the normative list. It has three parts.
+
+**Families.** Dimensions fall into six families:
+
+| Family | Covers |
+| --- | --- |
+| `voice` | How the writer sounds: rhythm, certainty, tone, persona, humour, where the point goes, how a piece opens and closes |
+| `acts` | How the writer performs speech acts: asking, thanking, offering, apologising, refusing, disagreeing |
+| `form` | The shape of a piece: greeting, sign-off, length, layout, emoji, links, mentions, hashtags |
+| `marks` | Punctuation, spelling and typography |
+| `words` | Favourite words, own terms and avoided words |
+| `rule` | A rule the person stated that no other dimension names |
+
+**Dimensions.** 52 named dimensions, each with an id (`refusal-reason`), a family, a description, and where the values are a closed set, the values (`contractions`: contracted, full, mixed). The `acts` family follows speech act theory (Searle) and politeness theory (Brown and Levinson): `ask-cushion` is the negative-politeness hedge, `ask-thanks-ahead` the pre-emptive thanks.
+
+**Coverage.** Each dimension carries its coverage: the share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on it. Coverage shows which dimensions real writers need. For example: `rule` 0.75, `length` 0.63, `rhythm` 0.63, `mark-rate` 0.63, `greeting` 0.47, `refusal-reason` 0.14, `avoided-word` 0.01. Coverage is a lower bound. New dimensions SHOULD come with coverage evidence of the same kind.
+
+**Situation facets.** A line holds everywhere unless it names facets. The facets follow register analysis (Biber and Conrad, *Register, Genre and Style*):
+
+| Facet | Values |
+| --- | --- |
+| `writing` | A schema.org CreativeWork type: EmailMessage, Message, SocialMediaPosting, BlogPosting, Article, Report, Review and others |
+| `exchange` | live (a reply or chat), standalone |
+| `planning` | spontaneous, planned |
+| `reach` | one, many |
+| `visibility` | private, public |
+| `power` | up, across, down |
+| `contact` | close, occasional, distant |
+| `purpose` | The CORE register scheme: narrative, informational_description, opinion, how_to, informational_persuasion, lyrical (at most two) |
+| `languages` | BCP 47 tags; code-mixed writing names up to three, the grammar language first |
+| `when` | A free-text occasion when no facet fits ("vendor follow-ups") |
+
+In a VOICE.md, `writing` becomes the section (`## Email`) and the other facets become the `###` sub-heading.
+
+## 7. The Idiolect document
+
+`schema/idiolect.schema.json` is the normative JSON Schema. An Idiolect document holds the front matter fields, a `scope`, a list of `statements` and a list of `examples`. Each statement has:
+
+| Field | Meaning |
+| --- | --- |
+| `strength` | always, usually, sometimes or never |
+| `text` | The line as an agent should read it, without the strength word |
+| `said` | True when the person stated it |
+| `dimension` | A vocabulary id, or `x-<vendor>-<name>` |
+| `where` | Situation facets; missing means everywhere |
+| `id` | Optional stable id, so tools can update one line |
+
+`voicemd render` turns a document into a VOICE.md. `voicemd json` reads a VOICE.md back into a document. Tools that learn a voice SHOULD export this form, so another tool can import it without losing strengths, scopes or dimensions.
+
+## 8. How VOICE.md fits with other files
+
+VOICE.md covers one thing no other file covers in depth: how the human writes when an agent writes as them. It links to the others and does not repeat them.
+
+| File | Describes | Relation |
+| --- | --- | --- |
+| `AGENTS.md`, `CLAUDE.md` | A project's instructions for coding agents | Links to VOICE.md; holds spelling and house rules VOICE.md inherits |
+| `SOUL.md`, `IDENTITY.md`, SoulSpec, OpenAgent | The agent's own persona | Separate. VOICE.md is the human's voice, never the agent's |
+| OpenClaw `USER.md` | Facts and preferences about the human (4,000-character cap) | Links to VOICE.md or carries its `## Summary` |
+| identity.txt | A person's public identity, with a one-paragraph Voice section and consent terms | Its Voice section can point to VOICE.md for the detail; `terms` values are shared |
+| Agent Skills (`SKILL.md`) | Procedures an agent can load | A skill MAY wrap a VOICE.md so hosts that load skills find it |
+| Brand voice specs | A company's brand | Use those for brands; a team VOICE.md for how a project writes |
+
+## 9. Extensibility and conformance
+
+- **Extensions.** New front matter fields, sections, statement fields and dimensions start with `x-<vendor>-`. Readers keep what they do not know. Anything used by two or more independent tools is proposed for the core spec.
+- **Versions.** The `voice` field holds the spec version. Readers MUST accept any 0.x file and ignore fields they do not know. Breaking changes need a new major version. Later versions may add `## Intent`, `## Limits`, `## People` and `## Promises`, so the same file can grow into a person-owned principal file without a new name.
+- **A conformant file** passes `voicemd check` with no errors.
+- **A conformant reader** follows the discovery order (section 2), the safety rules (section 5) and the strength words (section 3.3), and applies the more specific line when two conflict.
+- **A conformant writer** emits files that pass the check, marks stated lines `(said)`, and keeps `## Summary` within 1,500 characters.
+- **Test suite.** `test/conformance/valid` and `test/conformance/invalid` hold files every checker must accept and reject.
+- **Change process.** Propose changes as pull requests, with a short rationale and at least one real file or coverage figure that needs the change.
+
+## 10. Examples
+
+Both are invented for this spec. Full files are in `examples/`.
+
+```markdown
+---
+voice: 0.1
+kind: personal
+name: Priya Shah
+languages: [en-GB]
+---
+
+# Priya's voice
+
+Use this whenever you write something Priya will send as herself.
+
+## Summary
+- **Always** puts the answer or the ask in the first line.
+- **Never** exclamation marks in email. (said)
+- **Never** "I hope this finds you well", "circle back", "touch base". (said)
+
+## Email
+### To people I know well
+- **Always** opens with "Hi <first name>," and signs off "Priya".
+### To people I don't know
+- **Always** opens with "Hello <first name>," and signs off "Best, Priya".
+```
+
+## 11. Evidence
+
+This spec writes down what people already do by hand, checked on GitHub on 12 December 2026.
+
+- About 3,000 AGENTS.md or CLAUDE.md files on GitHub point to a VOICE.md (1,324 AGENTS.md, 1,698 CLAUDE.md).
+- Personal files sit in dotfiles and are linked from the person's own AGENTS.md: [lorisleiva/dotfiles](https://github.com/lorisleiva/dotfiles/blob/main/home/VOICE.md) (1,653 words) and [carloscuesta/dotfiles](https://github.com/carloscuesta/dotfiles) (`~/.config/agents/VOICE.md`, 360 words). Sections 2 and 3 follow their shape.
+- Team files exist too: [3lvis/SwiftSync](https://github.com/3lvis/SwiftSync/blob/master/VOICE.md) covers PRs, commits, docs and error copy.
+- Hand-written files mix rules and habits with no way to tell them apart. Strength words and `(said)` fix that.
+- The vocabulary and its coverage come from 5,329 writing profiles holding 320,707 lines, built by Idiolect AI from the writing people chose to share.

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:voicemd:front-matter:0.1",
+  "title": "VOICE.md front matter",
+  "type": "object",
+  "properties": {
+    "voice": {
+      "type": "string",
+      "pattern": "^0\\.[0-9]+$",
+      "description": "Spec version."
+    },
+    "kind": {
+      "enum": [
+        "personal",
+        "team"
+      ]
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+      }
+    },
+    "updated": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "source": {
+      "type": "string",
+      "description": "The tool that keeps the file current. Omit if hand-written."
+    },
+    "refresh": {
+      "type": "string",
+      "pattern": "^https://"
+    },
+    "terms": {
+      "enum": [
+        "open",
+        "attribution",
+        "prompt-only",
+        "restricted",
+        "none"
+      ],
+      "description": "identity.txt consent values. Missing means prompt-only."
+    }
+  },
+  "patternProperties": {
+    "^x-[a-z0-9]+(-[a-z0-9]+)*$": {}
+  },
+  "additionalProperties": false
+}

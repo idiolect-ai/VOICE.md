@@ -1,0 +1,5 @@
+---
+kind: company
+---
+
+# Acme voice
