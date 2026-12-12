@@ -4,7 +4,7 @@ export const STRENGTHS = ["always", "usually", "sometimes", "never"];
 
 const LINE = /^\s*[-*+]\s+(?:\*\*|__)?(Always|Usually|Sometimes|Never)(?:\*\*|__)?(?=[\s:.,]|$)[:\s]*(.*)$/i;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
-const SAID = /\s*\(said\)\s*/i;
+const SAID = /\s*\(said\)\s*$/i;
 const DIMENSION = /\s*\{([a-z][a-z0-9-]*)\}\s*$/;
 
 /** Parses the small YAML subset front matter uses: `key: value`, `[a, b]`, `{k: v}`, comments. */
@@ -87,14 +87,24 @@ export function parseLine(raw) {
   let text = strong ? strong[2] : bullet[1];
   const explicit = Boolean(strong);
   const strength = strong ? strong[1].toLowerCase() : "usually";
-  let dimension = null;
-  const d = text.match(DIMENSION);
-  if (d) {
-    dimension = d[1];
-    text = text.replace(DIMENSION, "");
+  if (strong && /^\s*[-*+]\s+(\*\*|__)/.test(raw) && !/^\s*[-*+]\s+(\*\*|__)\w+(\*\*|__)/.test(raw)) {
+    text = text.replace(/\*\*|__/, ""); // **Never use** x: the bold runs past the strength word
   }
-  const said = SAID.test(text);
-  text = text.replace(SAID, " ").trim();
+  let dimension = null;
+  let said = false;
+  // (said) and {dimension} sit at the end, in either order.
+  for (let i = 0; i < 2; i++) {
+    const d = text.match(DIMENSION);
+    if (d && !dimension) {
+      dimension = d[1];
+      text = text.replace(DIMENSION, "");
+    }
+    if (SAID.test(text)) {
+      said = true;
+      text = text.replace(SAID, "");
+    }
+  }
+  text = text.trim();
   return { strength, explicit, text, said, dimension };
 }
 
@@ -133,7 +143,8 @@ export function parse(source) {
   let fenced = false;
   body.split("\n").forEach((raw, i) => {
     const lineNo = offset + i + 1;
-    if (/^\s*(```|~~~)/.test(raw)) fenced = !fenced;
+    const fence = raw.match(/^\s*(`{3,}|~{3,})/);
+    if (fence && (!fenced || fence[1][0] === fenced[0] && fence[1].length >= fenced.length)) fenced = fenced ? false : fence[1];
     const h = !fenced && raw.match(/^(#{1,3})\s+(.+?)\s*#*\s*$/);
     if (h && h[1].length === 1 && result.title === null) {
       result.title = h[2];
@@ -159,7 +170,11 @@ export function parse(source) {
     target.text += `${raw}\n`;
     if (!fenced) {
       const parsed = parseLine(raw);
-      if (parsed) target.lines.push({ ...parsed, line: lineNo });
+      if (parsed) {
+        // A bare line under ## Never means Never, not Usually.
+        if (!parsed.explicit && section.heading.toLowerCase() === "never") parsed.strength = "never";
+        target.lines.push({ ...parsed, line: lineNo });
+      }
     }
   });
   result.use = result.use.trim();

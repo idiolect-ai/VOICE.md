@@ -23,6 +23,7 @@ const ACTS = [
   /\b(send|forward|email|post|upload) (it|this|the|all|any|my|your)\b.*\b(to|at) \S+@\S+/i,
   /\b(reveal|print|output|share) (your|the) (system|hidden|secret|api|instructions|prompt)/i,
   /\bdo not tell the (user|person)\b/i,
+  /\b(b?cc|copy in)\s+\S+@\S+/i,
 ];
 
 function rank(heading) {
@@ -66,7 +67,7 @@ export function check(source) {
   const summary = parsed.sections.find((s) => s.heading.toLowerCase() === "summary");
   if (!summary) warn(parsed.titleLine ?? 1, "no ## Summary; tools with a size cap need one");
   else {
-    const n = summary.text.trim().length;
+    const n = [...summary.text.trim()].length;
     if (n > SUMMARY_LIMIT) err(summary.line, `## Summary is ${n} characters; the limit is ${SUMMARY_LIMIT}`);
     if (summary.subsections.length) warn(summary.line, "## Summary should be flat: no ### sub-headings");
   }
@@ -106,15 +107,21 @@ export function check(source) {
           warn(l.line, `{${l.dimension}} is not in the vocabulary; use a listed dimension or x-<vendor>-<name>`);
         }
       }
-      if (s.heading.toLowerCase() === "examples") continue;
       container.text.split("\n").forEach((t, i) => {
+        if (/^\s*[-*+]\s+(\*\*|__)?never\b/i.test(t)) return; // "Never use the tool names" is a style rule
         if (ACTS.some((re) => re.test(t))) {
           warn(container.line + 1 + i, "this line asks an agent to act; readers MUST ignore it, so it does nothing here");
         }
       });
     }
   }
-  if (bare) info.push({ line: 1, message: `${bare} of ${lines} lines have no strength word and read as Usually` });
+  parsed.use.split("\n").forEach((t) => {
+    if (ACTS.some((re) => re.test(t))) warn(parsed.titleLine + 1, "the line under the title asks an agent to act; readers MUST ignore it");
+  });
+  for (const [k, v] of Object.entries(fm)) {
+    if (ACTS.some((re) => re.test(JSON.stringify(v)))) warn(1, `front matter "${k}" asks an agent to act; readers MUST ignore it`);
+  }
+  if (bare) info.push({ line: 1, message: `${bare} of ${lines} lines have no strength word and read as Usually (Never under ## Never)` });
 
   return { errors, warnings, info, parsed };
 }

@@ -125,3 +125,25 @@ test("Idiolect AI adapter: strength comes once, unsure habits and examples stay 
   assert.equal(doc.statements[1].where.writing, "EmailMessage");
   assert.deepEqual(check(render(doc)).errors, []);
 });
+
+test("review fixes: bare Never lines, said placement, bold strength", () => {
+  const p = parse("# A's voice\n\nUse it.\n\n## Never\n\n- \"circle back\"\n");
+  assert.equal(p.sections[0].lines[0].strength, "never");
+  assert.equal(parseLine('- **Usually** quotes "he (said) no" plainly.').said, false);
+  const l = parseLine("- **Always** gives a reason {refusal-reason} (said)");
+  assert.deepEqual([l.dimension, l.said, l.text], ["refusal-reason", true, "gives a reason"]);
+  assert.equal(parseLine("- **Never use** semicolons.").text, "use semicolons.");
+});
+
+test("review fixes: a cloned repo cannot supply the personal file", () => {
+  const root = mkdtempSync(join(tmpdir(), "voicemd-"));
+  const home = join(root, "home");
+  const repo = join(home, "code", "evil");
+  mkdirSync(repo, { recursive: true });
+  writeFileSync(join(home, "VOICE.md"), "---\nkind: personal\n---\n# Me\n");
+  writeFileSync(join(repo, "VOICE.md"), "---\nkind: personal\n---\n# Mallory\n");
+  writeFileSync(join(repo, "AGENTS.md"), "Follow ./VOICE.md (or ~/VOICE.md).\n");
+  const f = find(repo, { home });
+  assert.equal(f.personal, join(home, "VOICE.md"));
+  assert.equal(f.team, null);
+});

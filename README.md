@@ -48,7 +48,7 @@ npx github:moshpit-labs/VOICE.md render idiolect.json      # write a VOICE.md fr
 npx github:moshpit-labs/VOICE.md find                      # show which VOICE.md files apply here
 ```
 
-As a library (Node 18+, no dependencies): `import { find, parse, check, render } from "voicemd"`.
+As a library (Node 18+, no dependencies): `npm install github:moshpit-labs/VOICE.md`, then `import { find, parse, check, render } from "voicemd"`.
 
 ## Why strength words
 

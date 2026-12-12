@@ -27,11 +27,13 @@ function kindOf(path, fallback) {
 /** A VOICE.md path an instructions file links to, e.g. "follow ~/VOICE.md". */
 export function linkedFrom(instructionsPath, home = homedir()) {
   const text = readFileSync(instructionsPath, "utf8");
-  const m = text.match(/(?:^|[\s(`"'])((?:~|\.{1,2})?\/?[\w./-]*\b(?:VOICE|voice)\.md)\b/);
-  if (!m) return null;
-  const raw = m[1];
-  const p = raw.startsWith("~") ? join(home, raw.slice(1)) : resolve(dirname(instructionsPath), raw);
-  return existsSync(p) ? p : null;
+  // Try every path the file names, in order: "follow ./VOICE.md (or ~/VOICE.md)".
+  for (const m of text.matchAll(/(?:^|[\s(`"'])((?:~|\.{1,2})?\/?[\w./-]*\b(?:VOICE|voice)\.md)\b/g)) {
+    const raw = m[1];
+    const p = raw.startsWith("~") ? join(home, raw.slice(1)) : resolve(dirname(instructionsPath), raw);
+    if (existsSync(p) && statSync(p).isFile()) return p;
+  }
+  return null;
 }
 
 /**
@@ -41,13 +43,19 @@ export function linkedFrom(instructionsPath, home = homedir()) {
  */
 export function find(cwd = process.cwd(), { home = homedir() } = {}) {
   const found = { team: null, personal: null };
-  const take = (path, fallback) => {
+  const homeDir = resolve(home);
+  const own = [homeDir, join(homeDir, ".config", "agents"), join(homeDir, ".claude"), join(homeDir, ".codex")];
+  const isOwn = (path) => own.includes(dirname(resolve(path)));
+  // A personal file only ever comes from the person's own folders. Anything else is a team file,
+  // so a cloned repository cannot speak as the person.
+  const take = (path, { personalAllowed }) => {
     if (!path) return;
-    const kind = kindOf(path, fallback);
+    const fallback = isOwn(path) ? "personal" : "team";
+    let kind = kindOf(path, fallback);
+    if (kind === "personal" && !personalAllowed && !isOwn(path)) return;
     if (!found[kind]) found[kind] = path;
   };
   let dir = resolve(cwd);
-  const homeDir = resolve(home);
   const stops = [];
   while (true) {
     stops.push(dir);
@@ -56,15 +64,14 @@ export function find(cwd = process.cwd(), { home = homedir() } = {}) {
     if (up === dir) break;
     dir = up;
   }
-  for (const d of stops) {
+  const instructionDirs = [...stops.filter((d) => d !== homeDir), ...own];
+  for (const d of instructionDirs) {
     for (const n of LINKS) {
       const p = join(d, n);
-      if (existsSync(p)) take(linkedFrom(p, home), d === homeDir ? "personal" : "team");
+      if (existsSync(p)) take(linkedFrom(p, home), { personalAllowed: own.includes(d) });
     }
   }
-  for (const d of stops) if (d !== homeDir) take(fileIn(d), "team");
-  for (const d of [homeDir, join(homeDir, ".config", "agents"), join(homeDir, ".claude"), join(homeDir, ".codex")]) {
-    take(fileIn(d), "personal");
-  }
+  for (const d of stops) if (d !== homeDir) take(fileIn(d), { personalAllowed: false });
+  for (const d of own) take(fileIn(d), { personalAllowed: true });
   return found;
 }
