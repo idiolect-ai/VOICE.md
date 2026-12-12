@@ -18,7 +18,7 @@ Use this whenever you write something Priya will send as herself.
 - **Always** opens with "Hello <first name>," and signs off "Best, Priya".
 ```
 
-Then add one line to your `AGENTS.md` or `CLAUDE.md`:
+**[Get yours](GET-YOURS.md)**: from Idiolect AI in one message, by letting any agent interview you, or by hand from the [template](templates/VOICE.md). Then add one line to your `AGENTS.md` or `CLAUDE.md`:
 
 ```markdown
 When you write anything I will send as myself, follow ~/VOICE.md.
@@ -36,18 +36,19 @@ When you write anything I will send as myself, follow ~/VOICE.md.
 | [`src/`](src), [`bin/`](bin) | A reader, checker and generator with no dependencies |
 | [`adapters/`](adapters) | Exporters from tools that learn a voice to the Idiolect document |
 | [`test/conformance/`](test/conformance) | Files every checker must accept and reject |
+| [`ANNOTATION.md`](ANNOTATION.md), [`research/`](research) | The guide that defines each dimension, and the test that two annotators apply it the same way (kappa 0.93) |
 
 ## The tool
 
 ```bash
-npx voicemd check VOICE.md            # check a file against the spec
-npx voicemd summary VOICE.md          # print the Summary, for slots with a size cap
-npx voicemd json VOICE.md             # read a file into an Idiolect document
-npx voicemd render idiolect.json      # write a VOICE.md from an Idiolect document
-npx voicemd find                      # show which VOICE.md files apply here
+npx github:moshpit-labs/voice.md check VOICE.md            # check a file against the spec
+npx github:moshpit-labs/voice.md summary VOICE.md          # print the Summary, for slots with a size cap
+npx github:moshpit-labs/voice.md json VOICE.md             # read a file into an Idiolect document
+npx github:moshpit-labs/voice.md render idiolect.json      # write a VOICE.md from an Idiolect document
+npx github:moshpit-labs/voice.md find                      # show which VOICE.md files apply here
 ```
 
-As a library: `import { find, parse, check, render } from "voicemd"`.
+As a library (Node 18+, no dependencies): `import { find, parse, check, render } from "voicemd"`.
 
 ## Why strength words
 
