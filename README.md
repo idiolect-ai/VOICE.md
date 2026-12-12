@@ -29,7 +29,7 @@ When you write anything I will send as myself, follow ~/VOICE.md.
 | Path | What it is |
 | --- | --- |
 | [`SPEC.md`](SPEC.md) | The spec: the file, discovery, how agents apply it, safety and consent |
-| [`schema/vocabulary.json`](schema/vocabulary.json) | The Idiolect vocabulary: 57 named dimensions of how a person writes, with how many of 5,329 real writing profiles use each |
+| [`schema/vocabulary.json`](schema/vocabulary.json) | The Idiolect vocabulary: 62 named dimensions of how a person writes, with how many of 5,329 real writing profiles use each |
 | [`schema/idiolect.schema.json`](schema/idiolect.schema.json) | The Idiolect document: the JSON form tools exchange |
 | [`schema/front-matter.schema.json`](schema/front-matter.schema.json) | The front matter fields |
 | [`examples/`](examples) | A personal and a team file |

@@ -174,9 +174,11 @@ An agent that finds a VOICE.md MUST use it for writing the person sends as thems
 | `words` | Favourite words, own terms and avoided words |
 | `rule` | A rule the person stated that no other dimension names |
 
-**Dimensions.** 57 named dimensions, each with an id (`refusal-reason`), a family, a description, and where the values are a closed set, the values (`contractions`: contracted, full, mixed). The `acts` family follows speech act theory (Searle) and politeness theory (Brown and Levinson): `ask-cushion` is the negative-politeness hedge, `ask-thanks-ahead` the pre-emptive thanks.
+**Dimensions.** 62 named dimensions, each with an id (`refusal-reason`), a family, a description, and where the values are a closed set, the values (`contractions`: contracted, full, mixed). The `acts` family follows speech act theory (Searle) and politeness theory (Brown and Levinson): `ask-cushion` is the negative-politeness hedge, `ask-thanks-ahead` the pre-emptive thanks.
 
-**Coverage.** Each dimension carries its coverage: the share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on it. Coverage shows which dimensions real writers need. For example: `rule` 0.75, `length` 0.63, `rhythm` 0.63, `mark-rate` 0.63, `greeting` 0.47, `refusal-reason` 0.14, `avoided-word` 0.01. Coverage is a lower bound. Five dimensions (the `reasoning` family, `register-shift`, `known-slips`) come from what people wrote by hand and have no profile coverage yet. New dimensions SHOULD come with evidence of either kind.
+**Coverage.** Each dimension carries its coverage: the share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on it. Coverage shows which dimensions real writers need. For example: `rule` 0.75, `length` 0.63, `rhythm` 0.63, `mark-rate` 0.63, `greeting` 0.47, `refusal-reason` 0.14, `avoided-word` 0.01. Coverage is a lower bound. Ten dimensions come from what people wrote by hand or from lines no dimension fitted in the definition test, and have no profile coverage yet (coverage is null). New dimensions SHOULD come with evidence of either kind.
+
+**Definition test.** Each dimension is defined in ANNOTATION.md well enough for two annotators to tag the same line the same way. On 323 real lines, two independent annotators agreed at a kappa of 0.93 (0.89 on hand-written files); see research/definition-test-2026-12-12.md. A new dimension SHOULD come with lines that annotators tag the same way.
 
 **Situation facets.** A line holds everywhere unless it names facets. The facets follow register analysis (Biber and Conrad, *Register, Genre and Style*):
 

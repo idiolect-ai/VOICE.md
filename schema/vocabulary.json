@@ -200,7 +200,7 @@
     {
       "id": "engagement",
       "family": "voice",
-      "description": "How the writer brings the reader in: shared history, choices, questions.",
+      "description": "How the writer brings the reader in, beyond asking them to do something: shared history, questions that invite the reader's view, choices, invitations to reply.",
       "coverage": 0.32
     },
     {
@@ -212,13 +212,13 @@
     {
       "id": "content",
       "family": "voice",
-      "description": "What the writer habitually includes or leaves out in a situation.",
+      "description": "What the writer includes or leaves out of a piece in a given situation (a reason, a next step, a personal note). Which subjects they write about at all is topics.",
       "coverage": 0.34
     },
     {
       "id": "ask-form",
       "family": "acts",
-      "description": "How a request is phrased: a direct imperative, a question, or a statement of need.",
+      "description": "How a request for the reader to do something is phrased: a direct imperative, a question, or a statement of need. Questions that invite a view or a choice are engagement.",
       "values": [
         "imperative",
         "question",
@@ -553,6 +553,41 @@
       "description": "Personal slips and typos the writer makes that an agent must not copy.",
       "coverage": null,
       "evidence": "Found in hand-written VOICE.md files (lorisleiva, carloscuesta, December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "topics",
+      "family": "voice",
+      "description": "Subjects the person writes about, and subjects they never touch in a given place (politics, clients, numbers they cannot share).",
+      "coverage": null,
+      "evidence": "Found where lines fitted no dimension in the definition test (12 December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "figurative-language",
+      "family": "voice",
+      "description": "Metaphor, simile, idiom and other figures: used freely, sparingly or never.",
+      "coverage": null,
+      "evidence": "Found where lines fitted no dimension in the definition test (12 December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "syntax",
+      "family": "voice",
+      "description": "Grammar choices: active or passive voice, positive or negative phrasing, strict or loose grammar.",
+      "coverage": null,
+      "evidence": "Found where lines fitted no dimension in the definition test (12 December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "jargon",
+      "family": "words",
+      "description": "How much technical, corporate or academic vocabulary the writer uses, and which kind.",
+      "coverage": null,
+      "evidence": "Found where lines fitted no dimension in the definition test (12 December 2026); not yet measured in profiles."
+    },
+    {
+      "id": "ai-tells",
+      "family": "words",
+      "description": "Patterns that make writing read as machine-written, which the person rejects: generic phrasing, filler, empty specificity, stock structures.",
+      "coverage": null,
+      "evidence": "Found where lines fitted no dimension in the definition test (12 December 2026); not yet measured in profiles."
     }
   ]
 }
