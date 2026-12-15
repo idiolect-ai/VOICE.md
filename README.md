@@ -59,4 +59,4 @@ Hand-written voice files mix hard rules ("never use em dashes") with loose habit
 
 ## Status
 
-Version 0.2, draft. Changes come as pull requests with a rationale and at least one real file or coverage figure that needs them. The spec text is CC BY 4.0 ([LICENSE-SPEC](LICENSE-SPEC)); the code is Apache-2.0 ([LICENSE](LICENSE)). Started by [Idiolect AI](https://idiolect.app); anyone may write, read or generate VOICE.md files.
+Version 0.3, draft. Changes come as pull requests with a rationale and at least one real file or coverage figure that needs them. The spec text is CC BY 4.0 ([LICENSE-SPEC](LICENSE-SPEC)); the code is Apache-2.0 ([LICENSE](LICENSE)). Started by [Idiolect AI](https://idiolect.app); anyone may write, read or generate VOICE.md files.

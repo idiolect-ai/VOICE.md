@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 (15 December 2026)
 
 Evidence, refresh and forward compatibility: what a tool that keeps a file current needs, without asking more of a hand-written file. Every 0.2 file stays valid.
 
