@@ -23,9 +23,29 @@ export function parseFrontMatter(block) {
       errors.push(`front matter line ${i + 2} is not "key: value": ${raw.trim()}`);
       return;
     }
-    data[m[1]] = parseValue(m[2].trim());
+    const value = parseValue(m[2].trim());
+    // Spec fields are text (and languages a list of text) whatever YAML would resolve them to;
+    // other fields, such as x- extensions, keep their YAML 1.2 core types.
+    data[m[1]] = TEXT_FIELDS.has(m[1]) ? asText(value) : value;
   });
   return { data, errors };
+}
+
+const TEXT_FIELDS = new Set(["voice", "kind", "name", "languages", "updated", "source", "refresh", "edit", "terms"]);
+const asText = (v) => (Array.isArray(v) ? v.map(asText) : v === null ? "" : String(v));
+
+/** A plain scalar under the YAML 1.2 core schema: null, booleans, integers and floats; else text. */
+function scalar(raw) {
+  if (/^(null|Null|NULL|~)?$/.test(raw)) return null;
+  if (/^(true|True|TRUE)$/.test(raw)) return true;
+  if (/^(false|False|FALSE)$/.test(raw)) return false;
+  if (/^[-+]?[0-9]+$/.test(raw)) return Number.parseInt(raw, 10);
+  if (/^0o[0-7]+$/.test(raw)) return Number.parseInt(raw.slice(2), 8);
+  if (/^0x[0-9a-fA-F]+$/.test(raw)) return Number.parseInt(raw.slice(2), 16);
+  if (/^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$/.test(raw)) return Number.parseFloat(raw);
+  if (/^[-+]?\.(inf|Inf|INF)$/.test(raw)) return raw.startsWith("-") ? -Infinity : Infinity;
+  if (/^\.(nan|NaN|NAN)$/.test(raw)) return Number.NaN;
+  return raw;
 }
 
 function stripComment(line) {
@@ -43,7 +63,7 @@ function stripComment(line) {
 function parseValue(v) {
   if (v.startsWith("[") && v.endsWith("]")) {
     const inner = v.slice(1, -1).trim();
-    return inner ? splitTop(inner).map((x) => unquote(x.trim())) : [];
+    return inner ? splitTop(inner).map((x) => parseValue(x.trim())) : [];
   }
   if (v.startsWith("{") && v.endsWith("}")) {
     const obj = {};
@@ -53,7 +73,8 @@ function parseValue(v) {
     }
     return obj;
   }
-  return unquote(v);
+  const quoted = v.length >= 2 && (v[0] === '"' || v[0] === "'") && v.at(-1) === v[0];
+  return quoted ? unquote(v) : scalar(v);
 }
 
 function splitTop(s) {

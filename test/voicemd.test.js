@@ -31,7 +31,7 @@ test("strength words, (said) and dimension tags", () => {
 
 test("front matter subset", () => {
   const p = parse("---\nvoice: 0.1 # version\nlanguages: [en-GB, fr]\nx-acme: {profile: 2f9c, n: 1}\nname: \"Priya # Shah\"\n---\n# T\n");
-  assert.deepEqual(p.frontMatter, { voice: "0.1", languages: ["en-GB", "fr"], "x-acme": { profile: "2f9c", n: "1" }, name: "Priya # Shah" });
+  assert.deepEqual(p.frontMatter, { voice: "0.1", languages: ["en-GB", "fr"], "x-acme": { profile: "2f9c", n: 1 }, name: "Priya # Shah" });
   assert.equal(p.title, "T");
 });
 
@@ -213,7 +213,7 @@ test("0.3: edit and refresh carry through render and read back", () => {
 test("0.3: a numeric voice version, as a YAML 1.2 parser returns it, is accepted", async () => {
   const { readFileSync: read } = await import("node:fs");
   const schema = JSON.parse(read(new URL("../schema/front-matter.schema.json", import.meta.url)));
-  assert.deepEqual(schema.properties.voice.type, ["string", "number"]);
+  assert.deepEqual(schema.properties.voice.anyOf.map((b) => b.type), ["string", "number"]);
   assert.equal(schema.additionalProperties, undefined, "schemas stay open for forward compatibility");
 });
 
@@ -225,4 +225,29 @@ test("0.3: the document schema takes dimensions from the vocabulary, not a copy 
   assert.ok(re.test("x-acme-tone-shift"));
   assert.ok(!re.test("Tone"));
   for (const field of ["evidence", "measure", "confirmed", "value"]) assert.ok(schema.$defs.statement.properties[field], field);
+});
+
+test("review fixes: a closed value survives the Summary", () => {
+  const doc = { statements: [{ strength: "always", text: "write in full", dimension: "contractions", value: "full" }] };
+  const md = render(doc);
+  assert.match(summaryOf(parse(md)), /\{contractions=full\}/);
+  assert.equal(toIdiolect(md).statements[0].value, "full");
+  assert.doesNotMatch(render({ statements: [{ strength: "always", text: "short", dimension: "length" }] }), /\{length\}/);
+});
+
+test("review fixes: a kind of writing outside the list round-trips", () => {
+  const doc = { statements: [{ strength: "usually", text: "lead with the outcome", where: { writing: "TechArticle" } }] };
+  const md = render(doc);
+  assert.match(md, /^## TechArticle$/m);
+  const back = toIdiolect(md);
+  assert.equal(back.statements[0].where.writing, "TechArticle");
+  assert.equal(render(back), md);
+  assert.equal(toIdiolect("# T\n\nUse.\n\n## Before a launch\n\n- **Always** test.\n").statements[0].where.when, "Before a launch");
+});
+
+test("review fixes: front matter keeps YAML 1.2 types outside spec fields, and versions stay 0.x", () => {
+  const p = parse("---\nvoice: 0.3\nname: 1984\nx-acme: {on: true, n: 2, r: 0.5, s: \"2\", z: null}\n---\n# T\n");
+  assert.deepEqual(p.frontMatter, { voice: "0.3", name: "1984", "x-acme": { on: true, n: 2, r: 0.5, s: "2", z: null } });
+  assert.ok(check("---\nvoice: 2.1\n---\n# T\n\nUse.\n").errors.length > 0);
+  assert.deepEqual(check("---\nvoice: 0.3\n---\n# T\n\nUse.\n").errors, []);
 });
