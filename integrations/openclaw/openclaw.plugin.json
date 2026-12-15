@@ -1,0 +1,21 @@
+{
+  "id": "voicemd",
+  "name": "VOICE.md",
+  "description": "Loads VOICE.md from the workspace in your own chats, so messages your agent sends as you sound like you.",
+  "categories": ["context"],
+  "activation": {
+    "onCapabilities": ["hook"]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "maxChars": {
+        "type": "integer",
+        "minimum": 500,
+        "maximum": 20000,
+        "description": "Most characters of VOICE.md to load. Longer files are shortened with the Summary and rules kept first. Default 4000."
+      }
+    }
+  }
+}
