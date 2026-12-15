@@ -1,5 +1,5 @@
 ---
-voice: 0.1
+voice: 0.3
 kind: personal
 name: Your Name
 languages: [en-GB]
@@ -30,11 +30,11 @@ Use this whenever you write something I will send as myself.
 
 ### To people I know well
 
-- **Always** opens with "<greeting>" and signs off "<sign-off>".
+- **Always** open with "<greeting>" and sign off "<sign-off>".
 
 ### To people I don't know
 
-- **Always** opens with "<greeting>" and signs off "<sign-off>".
+- **Always** open with "<greeting>" and sign off "<sign-off>".
 
 ## Chat
 
@@ -42,16 +42,16 @@ Use this whenever you write something I will send as myself.
 
 ## Marks
 
-- **Always** <spelling: British or American>.
-- **Never** <a mark you never use: em dashes, exclamation marks, emoji>.
+- **Always** use <British or American> spelling.
+- **Never** use <a mark you never use: em dashes, exclamation marks, emoji>.
 
 ## Words
 
-- **Usually** "<a phrase you use a lot>".
+- **Usually** say "<a phrase you use a lot>".
 
 ## Never
 
-- **Never** "<a phrase you hate>". (said)
+- **Never** write "<a phrase you hate>". (said)
 
 ## Examples
 

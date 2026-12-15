@@ -5,7 +5,11 @@ export const STRENGTHS = ["always", "usually", "sometimes", "never"];
 const LINE = /^\s*[-*+]\s+(?:\*\*|__)?(Always|Usually|Sometimes|Never|Prefer)(?:\*\*|__)?(?=[\s:.,]|$)[:\s]*(.*)$/i;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
 const SAID = /\s*\(said\)\s*$/i;
-const DIMENSION = /\s*\{([a-z][a-z0-9-]*)\}\s*$/;
+// {dimension} or {dimension=value}: the value is one of the dimension's closed set.
+const DIMENSION = /\s*\{([a-z][a-z0-9-]*)(?:=([^{}=]+))?\}\s*$/;
+
+/** The spec version this library reads and writes. */
+export const VERSION = "0.3";
 
 /** Parses the small YAML subset front matter uses: `key: value`, `[a, b]`, `{k: v}`, comments. */
 export function parseFrontMatter(block) {
@@ -79,7 +83,7 @@ function unquote(v) {
   return v;
 }
 
-/** Reads one bullet line: its strength word, text, (said) marker and {dimension} tag. */
+/** Reads one bullet line: its strength word, text, (said) marker and {dimension=value} tag. */
 export function parseLine(raw) {
   const strong = raw.match(LINE);
   const bullet = raw.match(BULLET);
@@ -92,12 +96,14 @@ export function parseLine(raw) {
     text = text.replace(/\*\*|__/, ""); // **Never use** x: the bold runs past the strength word
   }
   let dimension = null;
+  let value = null;
   let said = false;
   // (said) and {dimension} sit at the end, in either order.
   for (let i = 0; i < 2; i++) {
     const d = text.match(DIMENSION);
     if (d && !dimension) {
       dimension = d[1];
+      value = d[2]?.trim() || null;
       text = text.replace(DIMENSION, "");
     }
     if (SAID.test(text)) {
@@ -106,7 +112,9 @@ export function parseLine(raw) {
     }
   }
   text = text.trim();
-  return { strength, explicit, text, said, dimension };
+  const line = { strength, explicit, text, said, dimension };
+  if (value) line.value = value;
+  return line;
 }
 
 /**

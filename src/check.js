@@ -8,6 +8,7 @@ export const vocabulary = JSON.parse(readFileSync(new URL("vocabulary.json", sch
 
 const FM = frontMatterSchema.properties;
 const DIMENSIONS = new Set(vocabulary.dimensions.map((d) => d.id));
+const VALUES = new Map(vocabulary.dimensions.filter((d) => d.values).map((d) => [d.id, new Set(d.values)]));
 const SUMMARY_LIMIT = 1500;
 const WORD_LIMIT = 2000;
 
@@ -57,7 +58,7 @@ export function check(source) {
     const bad = validate(rule, value);
     if (bad) err(1, `front matter "${key}" ${bad}`);
   }
-  if (fm.voice && !/^0\.\d+$/.test(String(fm.voice)) && /^\d+\.\d+$/.test(String(fm.voice))) {
+  if (fm.voice != null && !/^0\.\d+$/.test(String(fm.voice)) && /^\d+\.\d+$/.test(String(fm.voice))) {
     warn(1, `spec version ${fm.voice} is newer than this checker (0.x)`);
   }
 
@@ -106,6 +107,9 @@ export function check(source) {
         if (l.dimension && !DIMENSIONS.has(l.dimension) && !/^x-[a-z0-9]+-[a-z0-9-]+$/.test(l.dimension)) {
           warn(l.line, `{${l.dimension}} is not in the vocabulary; use a listed dimension or x-<vendor>-<name>`);
         }
+        if (l.value && VALUES.has(l.dimension) && !VALUES.get(l.dimension).has(l.value)) {
+          warn(l.line, `{${l.dimension}=${l.value}}: the vocabulary's values are ${[...VALUES.get(l.dimension)].join(", ")}`);
+        }
       }
       container.text.split("\n").forEach((t, i) => {
         if (/^\s*[-*+]\s+(\*\*|__)?never\b/i.test(t)) return; // "Never use the tool names" is a style rule
@@ -127,6 +131,12 @@ export function check(source) {
 }
 
 function validate(rule, value) {
+  // A type list (voice: string or number) accepts any listed type; the pattern reads it as text.
+  if (Array.isArray(rule.type)) {
+    if (!rule.type.includes(typeof value)) return `must be ${rule.type.join(" or ")}`;
+    if (rule.pattern && !new RegExp(rule.pattern).test(String(value))) return `"${value}" does not match ${rule.pattern}`;
+    return null;
+  }
   if (rule.enum && !rule.enum.includes(value)) return `must be one of ${rule.enum.join(", ")}`;
   if (rule.type === "array") {
     if (!Array.isArray(value)) return "must be a list, like [en-GB]";

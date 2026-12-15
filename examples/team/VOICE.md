@@ -1,5 +1,5 @@
 ---
-voice: 0.1
+voice: 0.3
 kind: team
 name: Acme Billing
 languages: [en-US]
@@ -12,12 +12,12 @@ Use this for anything this repository publishes: PR descriptions, release notes,
 ## Summary
 
 - **Always** lead with what the change lets someone do.
-- **Always** one real example over a paragraph of definition.
-- **Never** "simply", "just", "easily".
+- **Always** give one real example rather than a paragraph of definition.
+- **Never** write "simply", "just" or "easily".
 
 ## Release notes
 
-- **Always** one line per change, newest first, with the PR link.
+- **Always** write one line per change, newest first, with the PR link.
 
 ## Error messages
 

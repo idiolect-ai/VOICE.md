@@ -72,7 +72,7 @@ export function toIdiolect(rows, { name, kind = "personal", updated, refresh, ex
     if (row.id) st.id = String(row.id);
     statements.push(st);
   }
-  const doc = { idiolect: "0.1", kind };
+  const doc = { idiolect: "0.3", kind };
   if (name) doc.name = name;
   if (languages.size) doc.languages = [...languages];
   doc.updated = updated ?? new Date().toISOString().slice(0, 10);

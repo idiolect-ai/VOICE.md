@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+Evidence, refresh and forward compatibility: what a tool that keeps a file current needs, without asking more of a hand-written file. Every 0.2 file stays valid.
+
+- **Evidence apart from strength** (section 7). Statements gain `evidence` (pieces checked, support, against), `measure` (a rate with its unit and spread) and `confirmed` (observed, then agreed by the person). Strength says how to apply a line; evidence says how much writing it rests on. Counts, never a tool's own confidence score, so files from different tools compare.
+- **Closed values** (sections 3.3, 6, 7): `{contractions=full}` in Markdown and `value` in JSON. The checker warns about a value outside the vocabulary's set. Planned in 0.1.
+- **Refresh is a protocol** (section 3.5): GET answers `text/markdown` with an `ETag`; optional Bearer token, never in the file; `410 Gone` means stop using the copy. The JSON form is served from the same URL with `Accept: application/json`.
+- **`edit`** front matter field: where the person sees, edits and deletes every line, and where corrections go (sections 4 and 5).
+- **Forward compatible schemas** (section 9). The JSON Schemas no longer reject unknown fields, as the spec already said readers must ignore them; the checker warns instead. Schema `$id`s are https URLs pinned to the release tag. `where` and statements are shared `$defs`.
+- **One source for dimensions** (section 6). The document schema accepts any well-formed id; the list lives only in `vocabulary.json`. Planned in 0.1.
+- **Any schema.org CreativeWork type** for `writing`, such as TechArticle for team docs; the vocabulary lists the common ones.
+- **YAML 1.2** (section 3.1). Front matter is read with the YAML 1.2 core schema: `voice: 0.3` may arrive as a number and is read as text. Planned in 0.1.
+- **Errata.** The spec's own example (section 10), the personal and team examples, the template and the README wrote lines as descriptions ("**Always** puts…", "**Never** exclamation marks"); they are now instructions, as section 3.3 asks. Writers emit `voice: 0.3`.
+- **Validity, named** (section 6): agreement between annotators shows the dimensions are reliable, not that a file works.
+
+Still open:
+
+- A validity test: does an agent that follows a person's file write text that the person, and an authorship-verification model, take as theirs more often than without it?
+- A reference scorer that checks a piece against a file's `measure` lines.
+- A definition test with human annotators, and with lines from more than one tool.
+- A normative parsing section pinned to CommonMark, with numbered examples in the conformance suite.
+- Before 1.0: two independent writers and readers that interoperate, and registering `/.well-known/voice.md` with IANA (RFC 8615).
+
 ## 0.2.0 (15 December 2026)
 
 For hosts that load VOICE.md from an agent's own workspace, such as OpenClaw.

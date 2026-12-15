@@ -1,4 +1,4 @@
-# VOICE.md and the Idiolect vocabulary, version 0.2
+# VOICE.md and the Idiolect vocabulary, version 0.3
 
 Status: draft, 15 December 2026. Spec text and examples: CC BY 4.0. Code: Apache-2.0.
 
@@ -67,25 +67,26 @@ When you write anything I will send as myself, follow ~/VOICE.md.
 
 ## 3. File format
 
-A VOICE.md is Markdown with an optional short front matter block. Only the title is required. Every other section is optional, and readers MUST keep and use sections they do not recognise.
+A VOICE.md is Markdown with an optional short front matter block, read with the YAML 1.2 core schema. Only the title is required. Every other section is optional, and readers MUST keep and use sections they do not recognise.
 
 ### 3.1 Front matter (optional)
 
 ```yaml
 ---
-voice: 0.1            # spec version
+voice: 0.3            # spec version
 kind: personal        # personal | team
 name: Priya Shah
 languages: [en-GB]    # BCP 47 tags
 updated: 2026-12-12
 source: Idiolect AI   # the tool that keeps it current; omit if hand-written
-refresh: https://example.com/voice/refresh   # where to get a fresh copy; optional
+refresh: https://example.com/voice/refresh   # where to get a fresh copy; optional (section 3.5)
+edit: https://example.com/voice              # where the person sees and changes every line; optional
 terms: prompt-only    # open | attribution | prompt-only | restricted | none
 x-idiolect-ai-profile: 2f9c   # extension fields start with x-<vendor>-
 ---
 ```
 
-`schema/front-matter.schema.json` is the normative JSON Schema for these fields.
+`schema/front-matter.schema.json` is the normative JSON Schema for these fields. Under the YAML 1.2 core schema an unquoted `voice: 0.3` is a number and `updated: 2026-12-12` is text; readers MUST accept `voice` as a number or as text and compare it as text (so writers do not write `0.30`), and a reader whose YAML parser returns a date object for `updated` reads it as that date. Writers MAY quote both.
 
 ### 3.2 Sections, in this order when present
 
@@ -116,11 +117,12 @@ Each line in a section is a Markdown list item, written as an instruction to who
 
 A line without a strength word means *Never* under `## Never` and *Usually* everywhere else. Readers SHOULD read **Prefer**, the word some hosts' profile files use, as *Usually*. Strength words are fixed keywords in English, whatever language the file is written in, like RFC 2119 words.
 
-A line the person stated themselves SHOULD be marked `(said)`, so agents and tools can tell a stated rule from an observed habit. A line MAY end with the vocabulary dimension it describes, in braces:
+A line the person stated themselves SHOULD be marked `(said)`, so agents and tools can tell a stated rule from an observed habit. A line MAY end with the vocabulary dimension it describes, in braces, and, for a dimension with a closed set of values, the value after `=`:
 
 ```markdown
 - **Never** use the word "circle back". (said)
 - **Always** give a reason when turning something down. {refusal-reason}
+- **Always** write "do not", not "don't". {contractions=full}
 ```
 
 Agents read the tag as a label and MAY ignore it. Tools use it to merge, compare and update lines.
@@ -130,6 +132,15 @@ Agents read the tag as a label and MAY ignore it. Tools use it to merge, compare
 A VOICE.md SHOULD stay under about 2,000 words, so an agent can load it whole. Hand-written files today run 300 to 1,700 words. A tool that generates the file from many observations SHOULD merge lines that say the same thing and settle lines that conflict, rather than list them all. Agents with a small budget read `## Summary` first, and the rest only when they write that kind of piece: the same progressive loading Agent Skills uses.
 
 Hosts that put workspace files into every prompt MAY load only part of a long file; such hosts often cap each file at a few thousand characters and cut from the middle. A tool that writes the file for such a host SHOULD give it a version that fits whole, keeping `## Summary`, `(said)` lines and *Always* and *Never* lines first (`voicemd fit --max-chars 4000` does this).
+
+### 3.5 Refresh
+
+A file with a `source` is kept current by that tool. `refresh` says where to get the current file:
+
+- A GET to `refresh` answers `200` with the file as `text/markdown; charset=utf-8`, and an `ETag`. A reader that sends `If-None-Match` with the last `ETag` gets `304` when nothing changed.
+- The tool MAY require `Authorization: Bearer <token>`. The token is given to the person out of band and MUST NOT appear in the file.
+- `410 Gone` means the person deleted the profile or withdrew the file: the reader MUST stop using its copy. Any other failure leaves the last good copy in use.
+- A reader SHOULD NOT fetch more than once an hour, and MUST apply the safety rules in section 5 to what it fetches.
 
 ## 4. How agents apply it
 
@@ -141,7 +152,7 @@ An agent SHOULD apply a personal file to writing the person sends as themselves,
 4. **The person's words in the chat win.** If the person asks for something the file rules out, do what they asked this time.
 5. **Say which file was used** when asked, so the person can fix the file rather than the piece.
 
-**Writing back to the file.** An agent MAY propose a change to the file when the person corrects a piece ("don't sign off with Cheers"). It MUST show the change and get the person's yes before writing it. When a correction overrides a line, the change replaces that line instead of adding one that conflicts with it. A file with a `source` field is kept by that tool: the agent SHOULD send the correction there instead of editing the file, so the next refresh does not undo it.
+**Writing back to the file.** An agent MAY propose a change to the file when the person corrects a piece ("don't sign off with Cheers"). It MUST show the change and get the person's yes before writing it. When a correction overrides a line, the change replaces that line instead of adding one that conflicts with it. A file with a `source` field is kept by that tool: the agent SHOULD send the correction there instead of editing the file, so the next refresh does not undo it. When the file has an `edit` link, the agent points the person to it; a tool connected to the agent MAY take the correction directly.
 
 ## 5. Safety, consent and impersonation
 
@@ -161,7 +172,7 @@ An agent SHOULD apply a personal file to writing the person sends as themselves,
 | `restricted` | Only the uses listed under `## Terms`. |
 | `none` | Do not use this file. |
 
-**Privacy.** A VOICE.md MUST NOT hold message content, names of other people or private facts, except in examples the person chose. A tool that writes or refreshes the file MUST learn only from writing the person gave it for that purpose, and MUST let them see, edit and delete every line.
+**Privacy.** A VOICE.md MUST NOT hold message content, names of other people or private facts, except in examples the person chose. A tool that writes or refreshes the file MUST learn only from writing the person gave it for that purpose, and MUST let them see, edit and delete every line; its `edit` link says where.
 
 ## 6. The Idiolect vocabulary
 
@@ -181,15 +192,19 @@ An agent SHOULD apply a personal file to writing the person sends as themselves,
 
 **Dimensions.** 62 named dimensions, each with an id (`refusal-reason`), a family, a description, and where the values are a closed set, the values (`contractions`: contracted, full, mixed). The `acts` family follows speech act theory (Searle) and politeness theory (Brown and Levinson): `ask-cushion` is the negative-politeness hedge, `ask-thanks-ahead` the pre-emptive thanks.
 
+Some dimensions have a closed set of values (`contractions`: contracted, full, mixed); a line names one with `{contractions=full}`. The dimension list lives only in `vocabulary.json`: schemas accept any well-formed id, and the checker warns about ids not in the list, so the vocabulary grows without a schema change.
+
 **Coverage.** Each dimension carries its coverage: the share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on it. Coverage shows which dimensions real writers need. For example: `rule` 0.75, `length` 0.63, `rhythm` 0.63, `mark-rate` 0.63, `greeting` 0.47, `refusal-reason` 0.14, `avoided-word` 0.01. Coverage is a lower bound. Ten dimensions come from what people wrote by hand or from lines no dimension fitted in the definition test, and have no profile coverage yet (coverage is null). New dimensions SHOULD come with evidence of either kind.
 
 **Definition test.** Each dimension is defined in ANNOTATION.md well enough for two annotators to tag the same line the same way. On 323 real lines, two annotators working blind agreed at a kappa of 0.93 (0.89 on hand-written files); see research/definition-test-2026-12-12.md. Limits: both annotators were AI models from one vendor (Claude Opus and Claude Sonnet), the test covered the 57 dimensions that existed then, and 102 of the lines came from one tool's profiles. A round with human annotators is the next test. A new dimension SHOULD come with lines that annotators tag the same way.
+
+Agreement shows the dimensions are reliable: people name the same line the same way. It does not show the file works. That needs a validity test: whether an agent that follows a person's file writes text that the person, and an authorship-verification model, take as theirs more often than without it. That test is open (CHANGELOG).
 
 **Situation facets.** A line holds everywhere unless it names facets. The facets follow register analysis (Biber and Conrad, *Register, Genre and Style*):
 
 | Facet | Values |
 | --- | --- |
-| `writing` | A schema.org CreativeWork type: EmailMessage, Message, SocialMediaPosting, BlogPosting, Article, Report, Review and others |
+| `writing` | A schema.org CreativeWork type: EmailMessage, Message, SocialMediaPosting, BlogPosting, Article, Report, Review and others. Any CreativeWork type name is allowed (TechArticle for docs); the vocabulary lists the common ones |
 | `exchange` | live (a reply or chat), standalone |
 | `planning` | spontaneous, planned |
 | `reach` | one, many |
@@ -214,8 +229,14 @@ In a VOICE.md, `writing` becomes the section (`## Email`) and the other facets b
 | `dimension` | A vocabulary id, or `x-<vendor>-<name>` |
 | `where` | Situation facets; missing means everywhere |
 | `id` | Optional stable id, so tools can update one line |
+| `value` | The value, for a dimension with a closed set |
+| `confirmed` | True when a tool observed the line and the person then agreed it is right. With `said`, this separates three origins: stated, confirmed, observed |
+| `evidence` | Counts behind an observed line: `pieces` checked, `support` (pieces that show it), `against` (pieces that go against it) |
+| `measure` | A measured rate behind the line: `value`, `unit` ("per 100 words", "words per sentence") and, when known, `spread` (standard deviation across pieces) |
 
-`voicemd render` turns a document into a VOICE.md. `voicemd json` reads a VOICE.md back into a document. Tools that learn a voice SHOULD export this form. Markdown carries strengths, `(said)`, dimensions and kinds of writing; it does not yet carry statement ids, `x-` statement fields, or situation facets beyond a `### heading`. A tool that needs those SHOULD exchange the JSON form.
+`strength` says how to apply a line; `evidence` says how much writing it rests on. The two are separate on purpose: *Usually* seen in 3 pieces and *Usually* seen in 300 are the same instruction held with very different certainty. Evidence is counts of pieces, never a tool's own confidence score, so readers can compare files from different tools.
+
+`voicemd render` turns a document into a VOICE.md. `voicemd json` reads a VOICE.md back into a document. Tools that learn a voice SHOULD export this form. Markdown carries strengths, `(said)`, dimensions, values and kinds of writing; it does not carry statement ids, `confirmed`, `evidence`, `measure`, `x-` statement fields, or situation facets beyond a `### heading`. A tool that needs those SHOULD exchange the JSON form, served from the same place as the file with `application/json` (for `refresh`, the same URL with `Accept: application/json`).
 
 ## 8. How VOICE.md fits with other files
 
@@ -232,8 +253,8 @@ VOICE.md covers one thing no other file covers in depth: how the human writes wh
 
 ## 9. Extensibility and conformance
 
-- **Extensions.** New front matter fields, sections, statement fields and dimensions start with `x-<vendor>-`. Readers keep what they do not know. Anything used by two or more independent tools is proposed for the core spec.
-- **Versions.** The `voice` field holds the spec version. Readers MUST accept any 0.x file and ignore fields they do not know. Breaking changes need a new major version. Later versions may add `## Intent`, `## Limits`, `## People` and `## Promises`, so the same file can grow into a person-owned principal file without a new name.
+- **Extensions.** Sections, statement fields, facets and dimensions are named `x-<vendor>-<name>`; a front matter field is `x-<vendor>` (which MAY hold an object) or `x-<vendor>-<name>`. Readers keep what they do not know. Anything used by two or more independent tools is proposed for the core spec.
+- **Versions.** The `voice` field holds the spec version. Readers MUST accept any 0.x file and ignore fields they do not know. The JSON Schemas are open for the same reason: they do not reject unknown fields, and the checker warns about them instead. Each release publishes its schemas at `https://raw.githubusercontent.com/moshpit-labs/VOICE.md/v<version>/schema/`, which is their `$id`. Breaking changes need a new major version. Later versions may add `## Intent`, `## Limits`, `## People` and `## Promises`, so the same file can grow into a person-owned principal file without a new name.
 - **A conformant file** meets every MUST in sections 3 and 5 and the front matter schema. The reference checker (`voicemd check`) and the conformance files show this, but the text is the authority.
 - **A conformant reader** follows the discovery order (section 2), the safety rules (section 5) and the strength words (section 3.3), and applies the more specific line when two conflict.
 - **A conformant writer** emits files that pass the check, marks stated lines `(said)`, and keeps `## Summary` within 1,500 characters.
@@ -246,7 +267,7 @@ Both are invented for this spec. Full files are in `examples/`.
 
 ```markdown
 ---
-voice: 0.1
+voice: 0.3
 kind: personal
 name: Priya Shah
 languages: [en-GB]
@@ -257,15 +278,15 @@ languages: [en-GB]
 Use this whenever you write something Priya will send as herself.
 
 ## Summary
-- **Always** puts the answer or the ask in the first line.
-- **Never** exclamation marks in email. (said)
-- **Never** "I hope this finds you well", "circle back", "touch base". (said)
+- **Always** put the answer or the ask in the first line.
+- **Never** use exclamation marks in email. (said)
+- **Never** write "I hope this finds you well", "circle back" or "touch base". (said)
 
 ## Email
 ### To people I know well
-- **Always** opens with "Hi <first name>," and signs off "Priya".
+- **Always** open with "Hi <first name>," and sign off "Priya".
 ### To people I don't know
-- **Always** opens with "Hello <first name>," and signs off "Best, Priya".
+- **Always** open with "Hello <first name>," and sign off "Best, Priya".
 ```
 
 ## 11. Evidence
@@ -276,4 +297,5 @@ This spec writes down what people already do by hand, checked on GitHub on 12 De
 - Personal files sit in dotfiles and are linked from the person's own AGENTS.md: [lorisleiva/dotfiles](https://github.com/lorisleiva/dotfiles/blob/main/home/VOICE.md) (1,653 words) and [carloscuesta/dotfiles](https://github.com/carloscuesta/dotfiles) (`~/.config/agents/VOICE.md`, 360 words). Sections 2 and 3 follow their shape.
 - Team files exist too: [3lvis/SwiftSync](https://github.com/3lvis/SwiftSync/blob/master/VOICE.md) covers PRs, commits, docs and error copy.
 - Hand-written files mix rules and habits with no way to tell them apart. Strength words and `(said)` fix that.
+- Tools already carry evidence and rates in the text of a line, where agents cannot weigh them: Idiolect AI writes lines such as "Rarely uses semicolons: in 4 of 27 pieces." `evidence` and `measure` give that a field.
 - The vocabulary and its coverage come from 5,329 writing profiles holding 320,707 lines, built by Idiolect AI from the writing people chose to share.
