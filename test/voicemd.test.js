@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { strengthAndText, toIdiolect as fromIdiolectAI } from "../adapters/idiolect-ai.js";
-import { check, find, parse, parseLine, render, summaryOf, toIdiolect, vocabulary } from "../src/index.js";
+import { check, find, fit, parse, parseLine, render, summaryOf, toIdiolect, vocabulary } from "../src/index.js";
 
 const dir = new URL("./conformance/", import.meta.url);
 const files = (kind) => readdirSync(new URL(`${kind}/`, dir)).map((f) => [f, readFileSync(new URL(`${kind}/${f}`, dir), "utf8")]);
@@ -25,6 +25,8 @@ test("strength words, (said) and dimension tags", () => {
   assert.equal(parseLine("* Sometimes: a dry joke").strength, "sometimes");
   assert.equal(parseLine("- Alwaysy not a keyword").strength, "usually");
   assert.equal(parseLine("plain paragraph"), null);
+  assert.deepEqual(parseLine("- Prefer short replies"), { strength: "usually", explicit: true, text: "short replies", said: false, dimension: null });
+  assert.equal(parseLine("- Preferably short").explicit, false);
 });
 
 test("front matter subset", () => {
@@ -146,4 +148,44 @@ test("review fixes: a cloned repo cannot supply the personal file", () => {
   const f = find(repo, { home });
   assert.equal(f.personal, join(home, "VOICE.md"));
   assert.equal(f.team, null);
+});
+
+test("fit: a file within the cap comes back unchanged", () => {
+  const text = "# Priya's voice\n\nUse this for email.\n\n## Summary\n\n- **Always** short sentences.\n";
+  assert.deepEqual(fit(text, { maxChars: 4000 }), { text, fitted: false, chars: text.length, original: text.length });
+});
+
+test("fit: keeps the Summary and stated rules first, in file order, within the cap", () => {
+  const filler = (n, word) =>
+    Array.from({ length: n }, (_, i) => `- **Sometimes** ${word} line ${i} with a few more words to take up room.`).join("\n");
+  const text = [
+    "---", "voice: 0.1", "kind: personal", "---", "", "# Priya's voice", "", "Use this for anything Priya sends.", "",
+    "## Summary", "", "- **Always** lead with the point. (said)", "- **Never** use exclamation marks.", "",
+    "## Everywhere", "", filler(30, "everywhere"), "- **Always** UK spelling. (said)", "",
+    "## Email", "", filler(30, "email"), "",
+    "## Never", "", '- **Never** say "circle back". (said)', "",
+    "## Examples", "", "### Email to a client", "", "Hi Sam,", "", "Thanks for this. I will send it Friday.", "",
+  ].join("\n");
+  const r = fit(text, { maxChars: 1200 });
+  assert.equal(r.fitted, true);
+  assert.ok(r.chars <= 1200, `${r.chars} characters`);
+  assert.deepEqual(check(r.text).errors, []);
+  assert.match(r.text, /^---\nvoice: 0.1/);
+  for (const kept of ["lead with the point", "circle back", "UK spelling"]) assert.ok(r.text.includes(kept), kept);
+  assert.ok(!r.text.includes("Thanks for this"), "no room left for the example");
+  const at = (h) => r.text.indexOf(h);
+  assert.ok(at("## Summary") < at("## Everywhere") && at("## Everywhere") < at("## Never"));
+});
+
+test("fit: an example is kept whole or dropped", () => {
+  const text = `# T\n\nUse this.\n\n## Examples\n\n### Email\n\n${"First paragraph of the passage. ".repeat(4)}\n\n${"Second paragraph. ".repeat(4)}\n\n## Words\n\n${"- **Usually** a word they use a lot\n".repeat(40)}`;
+  const r = fit(text, { maxChars: 400 });
+  assert.ok(r.chars <= 400);
+  assert.equal(r.text.includes("First paragraph"), r.text.includes("Second paragraph"));
+});
+
+test("fit: never goes over the cap", () => {
+  const r = fit(`# T\n\n${"x".repeat(5000)}\n`, { maxChars: 300 });
+  assert.ok(r.chars <= 300);
+  assert.match(r.text, /^# T/);
 });

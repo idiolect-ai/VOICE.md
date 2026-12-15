@@ -1,16 +1,36 @@
 #!/usr/bin/env node
 import { readFileSync } from "node:fs";
-import { check, find, parse, render, summaryOf, toIdiolect } from "../src/index.js";
+import { check, find, fit, parse, render, summaryOf, toIdiolect } from "../src/index.js";
 
 const [cmd, ...args] = process.argv.slice(2);
 const read = (p) => (p === "-" || !p ? readFileSync(0, "utf8") : readFileSync(p, "utf8"));
+const fileArg = () => args.find((a, i) => !a.startsWith("--") && args[i - 1] !== "--max-chars");
+const maxChars = () => {
+  const i = args.indexOf("--max-chars");
+  if (i === -1) return null;
+  const n = Number(args[i + 1]);
+  if (!Number.isInteger(n) || n < 200) {
+    console.error("--max-chars needs a whole number of at least 200");
+    process.exit(2);
+  }
+  return n;
+};
+const fitted = (text, limit) => {
+  if (limit === null) return text;
+  const r = fit(text, { maxChars: limit });
+  if (r.fitted) console.error(`fitted ${r.original} characters into ${r.chars} (limit ${limit})`);
+  return r.text;
+};
 
 const help = `voicemd: read, check and write VOICE.md files
 
   voicemd check <file...>        check files against the spec (exit 1 on errors)
   voicemd summary <file>         print the ## Summary, for slots with a size cap
+  voicemd fit <file>             print the file shortened to a host's size cap,
+                 [--max-chars N] keeping Summary and rules first (default 4000)
   voicemd render <idiolect.json> print a VOICE.md from an Idiolect document
                  [--no-tags]     leave out {dimension} tags
+                 [--max-chars N] shorten it to fit a host's size cap
   voicemd json <file>            print a VOICE.md as an Idiolect document
   voicemd find [folder]          show which VOICE.md files apply to a folder`;
 
@@ -41,8 +61,11 @@ switch (cmd) {
     console.log(s);
     break;
   }
+  case "fit":
+    process.stdout.write(fitted(read(fileArg()), maxChars() ?? 4000));
+    break;
   case "render":
-    process.stdout.write(render(JSON.parse(read(args.find((a) => !a.startsWith("--")))), { tags: !args.includes("--no-tags") }));
+    process.stdout.write(fitted(render(JSON.parse(read(fileArg())), { tags: !args.includes("--no-tags") }), maxChars()));
     break;
   case "json":
     console.log(JSON.stringify(toIdiolect(read(args[0])), null, 2));

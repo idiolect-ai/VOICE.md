@@ -2,7 +2,7 @@
 
 export const STRENGTHS = ["always", "usually", "sometimes", "never"];
 
-const LINE = /^\s*[-*+]\s+(?:\*\*|__)?(Always|Usually|Sometimes|Never)(?:\*\*|__)?(?=[\s:.,]|$)[:\s]*(.*)$/i;
+const LINE = /^\s*[-*+]\s+(?:\*\*|__)?(Always|Usually|Sometimes|Never|Prefer)(?:\*\*|__)?(?=[\s:.,]|$)[:\s]*(.*)$/i;
 const BULLET = /^\s*[-*+]\s+(.*)$/;
 const SAID = /\s*\(said\)\s*$/i;
 const DIMENSION = /\s*\{([a-z][a-z0-9-]*)\}\s*$/;
@@ -86,7 +86,8 @@ export function parseLine(raw) {
   if (!strong && !bullet) return null;
   let text = strong ? strong[2] : bullet[1];
   const explicit = Boolean(strong);
-  const strength = strong ? strong[1].toLowerCase() : "usually";
+  // "Prefer", the word some hosts' profile files use, reads as Usually.
+  const strength = strong ? strong[1].toLowerCase().replace("prefer", "usually") : "usually";
   if (strong && /^\s*[-*+]\s+(\*\*|__)/.test(raw) && !/^\s*[-*+]\s+(\*\*|__)\w+(\*\*|__)/.test(raw)) {
     text = text.replace(/\*\*|__/, ""); // **Never use** x: the bold runs past the strength word
   }

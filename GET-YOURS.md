@@ -27,6 +27,13 @@ Then add one line to your `CLAUDE.md` or `AGENTS.md`:
 When you write anything I will send as myself, follow ~/VOICE.md.
 ```
 
+If your agent loads VOICE.md from its own workspace with a size cap, give it a copy that fits
+whole, Summary and rules first:
+
+```bash
+npx voicemd fit ~/VOICE.md --max-chars 4000 > path/to/workspace/VOICE.md
+```
+
 Your Writing Profile keeps learning as you write; ask again any time for a fresh copy.
 
 ## 2. Let any agent interview you

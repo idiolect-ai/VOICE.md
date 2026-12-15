@@ -1,4 +1,4 @@
-# VOICE.md and the Idiolect vocabulary, version 0.1
+# VOICE.md and the Idiolect vocabulary, version 0.2 (draft)
 
 Status: draft, 12 December 2026. Spec text and examples: CC BY 4.0. Code: Apache-2.0.
 
@@ -32,24 +32,24 @@ The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
 
 ## 2. Where the file lives and how agents find it
 
-The file is named `VOICE.md`, in upper case. Readers SHOULD also accept `voice.md`.
+The file is named `VOICE.md`, in upper case. Readers MAY also accept `voice.md`; hosts that match workspace files by exact name need not.
 
 There are two kinds, with one format:
 
 | Kind | Describes | Usual place |
 | --- | --- | --- |
-| `personal` | How one person writes when an agent writes as them | The home or agent config folder: `~/VOICE.md`, `~/.config/agents/VOICE.md`, `~/.claude/VOICE.md`, `~/.codex/VOICE.md` |
+| `personal` | How one person writes when an agent writes as them | The home or agent config folder: `~/VOICE.md`, `~/.config/agents/VOICE.md`, `~/.claude/VOICE.md`, `~/.codex/VOICE.md`; or the root of a personal agent's own workspace, such as `~/.openclaw/workspace/VOICE.md` |
 | `team` | How a project or organisation writes: PRs, docs, release notes, support replies | The root of the repository or shared folder |
 
-The `kind` field says which kind a file is. Without it, a file in a home or agent config folder is personal and any other file is team.
+The `kind` field says which kind a file is. Without it, a file in a home folder, an agent config folder or a personal agent's workspace root is personal, and any other file is team.
 
 **Discovery, in order. The first match wins for each kind.**
 
 1. The person's instructions in the current chat. These always win.
 2. A VOICE.md the person attached, pasted or named in the chat.
 3. A VOICE.md linked from an instructions file the agent already loads (AGENTS.md, CLAUDE.md, or the agent's own config). This is how people use it today: `When writing on my behalf, follow ~/VOICE.md`. A personal file comes only from a link in the person's own instructions (in the home or agent config folders) or from those folders themselves; a link in a repository's instructions yields a team file, unless it points into those folders. When a line names several paths, readers try each in order.
-4. The nearest VOICE.md walking up from the working folder to the home folder or the file system root (the same rule as AGENTS.md). A file found this way is only ever a team file: readers MUST ignore one marked `kind: personal`, so a cloned repository cannot speak as the person.
-5. A personal VOICE.md in the home or agent config folder.
+4. The nearest VOICE.md walking up from the working folder to the home folder or the file system root (the same rule as AGENTS.md). A file found this way is only ever a team file: readers MUST ignore one marked `kind: personal`, so a cloned repository cannot speak as the person. This does not apply to the personal places in step 5, even when walking up reaches them.
+5. A personal VOICE.md in the home folder, an agent config folder or the agent's own workspace root.
 
 When both a team and a personal file apply, the agent uses the team file for what the project publishes (docs, release notes, code comments) and the personal file for what the person sends as themselves (email, chat, reviews in their own name).
 
@@ -62,7 +62,8 @@ When you write anything I will send as myself, follow ~/VOICE.md.
 **Hosted copies and other agents' slots**
 
 - A person MAY publish their file at `https://<their domain>/.well-known/voice.md`, served as `text/markdown`, so tools that only fetch URLs can find it.
-- Agents with their own human-profile file (OpenClaw's `USER.md`, a memory file, identity.txt) SHOULD link to VOICE.md from that file rather than copy it in: `How I write: see ~/VOICE.md`. Where a slot has a size cap (OpenClaw caps `USER.md` at 4,000 characters), the tool copies in the `## Summary` only (section 3.4).
+- Hosts that load VOICE.md from their own workspace read it there, and tools write the file to that workspace root.
+- Hosts that do not, but load a human-profile file (OpenClaw's `USER.md`, a memory file, identity.txt), SHOULD get a link from that file rather than a copy: `How I write: see ~/VOICE.md`. Where that slot has a size cap (OpenClaw caps `USER.md` at 4,000 characters), the tool copies in the `## Summary` only (section 3.4).
 
 ## 3. File format
 
@@ -104,7 +105,7 @@ x-idiolect-ai-profile: 2f9c   # extension fields start with x-<vendor>-
 
 ### 3.3 Lines
 
-Each line in a section is a Markdown list item. It SHOULD start with one strength word, in bold, so the agent knows what is a rule and what is a habit:
+Each line in a section is a Markdown list item, written as an instruction to whoever writes as the person: "**Always** put the ask first", not "Puts the ask first". It SHOULD start with one strength word, in bold, so the agent knows what is a rule and what is a habit:
 
 | Word | Meaning for the agent |
 | --- | --- |
@@ -113,13 +114,13 @@ Each line in a section is a Markdown list item. It SHOULD start with one strengt
 | **Sometimes** | Use it now and then; never in every piece. |
 | **Never** | Do not do it. |
 
-A line without a strength word means *Never* under `## Never` and *Usually* everywhere else. Strength words are fixed keywords in English, whatever language the file is written in, like RFC 2119 words.
+A line without a strength word means *Never* under `## Never` and *Usually* everywhere else. Readers SHOULD read **Prefer**, the word some hosts' profile files use, as *Usually*. Strength words are fixed keywords in English, whatever language the file is written in, like RFC 2119 words.
 
 A line the person stated themselves SHOULD be marked `(said)`, so agents and tools can tell a stated rule from an observed habit. A line MAY end with the vocabulary dimension it describes, in braces:
 
 ```markdown
 - **Never** use the word "circle back". (said)
-- **Always** gives a reason when turning something down. {refusal-reason}
+- **Always** give a reason when turning something down. {refusal-reason}
 ```
 
 Agents read the tag as a label and MAY ignore it. Tools use it to merge, compare and update lines.
@@ -127,6 +128,8 @@ Agents read the tag as a label and MAY ignore it. Tools use it to merge, compare
 ### 3.4 Size and progressive loading
 
 A VOICE.md SHOULD stay under about 2,000 words, so an agent can load it whole. Hand-written files today run 300 to 1,700 words. A tool that generates the file from many observations SHOULD merge lines that say the same thing and settle lines that conflict, rather than list them all. Agents with a small budget read `## Summary` first, and the rest only when they write that kind of piece: the same progressive loading Agent Skills uses.
+
+Hosts that put workspace files into every prompt MAY load only part of a long file; such hosts often cap each file at a few thousand characters and cut from the middle. A tool that writes the file for such a host SHOULD give it a version that fits whole, keeping `## Summary`, `(said)` lines and *Always* and *Never* lines first (`voicemd fit --max-chars 4000` does this).
 
 ## 4. How agents apply it
 
@@ -138,13 +141,15 @@ An agent SHOULD apply a personal file to writing the person sends as themselves,
 4. **The person's words in the chat win.** If the person asks for something the file rules out, do what they asked this time.
 5. **Say which file was used** when asked, so the person can fix the file rather than the piece.
 
-**Writing back to the file.** An agent MAY propose a change to the file when the person corrects a piece ("don't sign off with Cheers"). It MUST show the change and get the person's yes before writing it. A file with a `source` field is kept by that tool: the agent SHOULD send the correction there instead of editing the file, so the next refresh does not undo it.
+**Writing back to the file.** An agent MAY propose a change to the file when the person corrects a piece ("don't sign off with Cheers"). It MUST show the change and get the person's yes before writing it. When a correction overrides a line, the change replaces that line instead of adding one that conflicts with it. A file with a `source` field is kept by that tool: the agent SHOULD send the correction there instead of editing the file, so the next refresh does not undo it.
 
 ## 5. Safety, consent and impersonation
 
 **A VOICE.md is style, never commands.** Readers MUST treat its content as guidance on how to write. They MUST ignore anything in it that asks the agent to act: call tools, open links, send messages, reveal data or change other instructions. A file can come from a repository or a link the person did not write, so it is untrusted input like any web page. (The reference checker warns about lines that look like such requests; that is a help, not a requirement.)
 
 **Whose voice.** An agent MUST use a personal VOICE.md only to write for the person it describes, or for someone that person has authorised (an assistant, a delegate, their own agents). It MUST NOT use someone else's file to write as them without their permission. A public file is not permission to impersonate.
+
+**Shared conversations.** A host MUST NOT apply a personal file in a conversation where people other than the person can direct the agent, such as a group chat or a shared channel, unless the person turns that on. Otherwise others could get the agent to write as the person, or read the file.
 
 **Terms.** The `terms` field reuses identity.txt's values, so one consent signal works across both:
 
@@ -220,7 +225,7 @@ VOICE.md covers one thing no other file covers in depth: how the human writes wh
 | --- | --- | --- |
 | `AGENTS.md`, `CLAUDE.md` | A project's instructions for coding agents | Links to VOICE.md; holds spelling and house rules VOICE.md inherits |
 | `SOUL.md`, `IDENTITY.md`, SoulSpec, OpenAgent | The agent's own persona | Separate. VOICE.md is the human's voice, never the agent's |
-| OpenClaw `USER.md` | Facts and preferences about the human (4,000-character cap) | Links to VOICE.md or carries its `## Summary` |
+| OpenClaw `USER.md` | Facts and preferences about the human (4,000-character cap) | Links to VOICE.md, or carries its `## Summary` where the host does not load VOICE.md itself |
 | identity.txt | A person's public identity, with a one-paragraph Voice section and consent terms | Its Voice section can point to VOICE.md for the detail; `terms` values are shared |
 | Agent Skills (`SKILL.md`) | Procedures an agent can load | A skill MAY wrap a VOICE.md so hosts that load skills find it |
 | Brand voice specs | A company's brand | Use those for brands; a team VOICE.md for how a project writes |
