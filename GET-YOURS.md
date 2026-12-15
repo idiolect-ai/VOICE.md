@@ -7,19 +7,11 @@ Three ways, from ten minutes by hand to one message to your agent.
 If Idiolect AI is connected to your agent (Claude, ChatGPT, Cowork, Claude Code), paste this:
 
 ```text
-Using Idiolect AI, read my Writing Profile: call view_writing_profile, then call it again
-for each part (core_voice, convention, mark, never, polish). Then write my VOICE.md
-following the spec at https://github.com/moshpit-labs/VOICE.md/blob/v0.2.0/SPEC.md:
-
-- Start each line with Always, Usually, Sometimes or Never. Mark rules I stated myself (said).
-- Merge lines that say the same thing. When two lines conflict, keep the more specific one.
-- Put kinds of writing in their own sections (## Email, ## Chat, ...) and situations in ###.
-- Keep ## Summary under 1,500 characters and the whole file under 2,000 words.
-- Leave out habits marked "not sure yet" unless the rest of the profile backs them.
-- Leave out my example pieces and anything that names another person.
-
+Using Idiolect AI, get my VOICE.md: call view_writing_profile with format voice_md.
 Show me the file, then save it as ~/VOICE.md when I say yes.
 ```
+
+Idiolect AI writes the file itself, at the current spec version, from the profile it keeps.
 
 Then add one line to your `CLAUDE.md` or `AGENTS.md`:
 
@@ -34,7 +26,14 @@ whole, Summary and rules first:
 npx voicemd fit ~/VOICE.md --max-chars 4000 > path/to/workspace/VOICE.md
 ```
 
-Your Writing Profile keeps learning as you write; ask again any time for a fresh copy.
+A saved file stops where you saved it. Your Writing Profile keeps learning as you write, and
+Idiolect AI writes each file at the current spec version, so the profile is the copy that stays
+current. To use it that way instead of a saved file:
+
+- **An agent with Idiolect AI connected** can read the current file each time it writes: tell it
+  to call `view_writing_profile` with `format: voice_md` instead of reading ~/VOICE.md.
+- **A tool that can fetch** can get the current file from the `refresh` link in the file's front
+  matter, with an Idiolect AI API key ([SPEC §3.5](SPEC.md#35-refresh)).
 
 ## 2. Let any agent interview you
 

@@ -135,6 +135,8 @@ Hosts that put workspace files into every prompt MAY load only part of a long fi
 
 ### 3.5 Refresh
 
+A VOICE.md is a snapshot. A person's writing changes with use, and this spec changes between versions (`voice` names the version a file follows), so a saved copy drifts from both. An agent that needs the current voice SHOULD read the file from `refresh` when the file has one, instead of keeping a copy it never updates.
+
 A file with a `source` is kept current by that tool. `refresh` says where to get the current file:
 
 - A GET to `refresh` answers `200` with the file as `text/markdown; charset=utf-8`, and an `ETag`. A reader that sends `If-None-Match` with the last `ETag` gets `304` when nothing changed.

@@ -24,6 +24,8 @@ Use this whenever you write something Priya will send as herself.
 When you write anything I will send as myself, follow ~/VOICE.md.
 ```
 
+A file is a snapshot of how you write on the day it was made. If you want it to change as your writing does, and to follow new versions of this spec, get it from a tool that keeps it current and serves it at a `refresh` link ([SPEC §3.5](SPEC.md#35-refresh)).
+
 ## What is in this repository
 
 | Path | What it is |
