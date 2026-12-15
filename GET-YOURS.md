@@ -42,7 +42,7 @@ current. To use it that way instead of a saved file:
 Interview me about how I write, one question at a time: how I open and close emails and
 chat messages, how I ask for things, say no, apologise and disagree, my punctuation and
 spelling, words I use a lot and words I never use. Ask me to paste two or three things I
-wrote. Then write my VOICE.md following https://github.com/moshpit-labs/VOICE.md/blob/v0.2.0/SPEC.md,
+wrote. Then write my VOICE.md following https://github.com/moshpit-labs/VOICE.md/blob/v0.3.0/SPEC.md,
 marking what I told you (said).
 ```
 
