@@ -86,7 +86,7 @@ x-idiolect-ai-profile: 2f9c   # extension fields start with x-<vendor>-
 ---
 ```
 
-`schema/front-matter.schema.json` is the normative JSON Schema for these fields. Under the YAML 1.2 core schema an unquoted `voice: 0.3` is a number and `updated: 2026-12-12` is text; readers MUST accept `voice` as a number or as text and compare it as text (so writers do not write `0.30`), and a reader whose YAML parser returns a date object for `updated` reads it as that date. Writers MAY quote both.
+`schema/front-matter.schema.json` is the normative JSON Schema for these fields. Under the YAML 1.2 core schema an unquoted `voice: 0.3` is a number and `updated: 2026-12-12` is text; readers MUST accept `voice` as a number or as text and compare it as text (so writers do not write `0.30`), and a reader whose YAML parser returns a date object for `updated` reads it as that date. Writers MAY quote both. Spec fields are text whatever YAML resolves them to; extension fields keep their YAML types (`true`, `2`, `null`).
 
 ### 3.2 Sections, in this order when present
 
@@ -204,7 +204,7 @@ Agreement shows the dimensions are reliable: people name the same line the same 
 
 | Facet | Values |
 | --- | --- |
-| `writing` | A schema.org CreativeWork type: EmailMessage, Message, SocialMediaPosting, BlogPosting, Article, Report, Review and others. Any CreativeWork type name is allowed (TechArticle for docs); the vocabulary lists the common ones |
+| `writing` | A schema.org CreativeWork type: EmailMessage, Message, SocialMediaPosting, BlogPosting, Article, Report, Review and others. Any CreativeWork type name is allowed (TechArticle for docs); the vocabulary lists the common ones. In a VOICE.md, a listed type takes its section name (`## Email`); any other type is its own one-word heading (`## TechArticle`), and readers read a one-word `##` heading that is not a section of section 3.2 as that kind of writing |
 | `exchange` | live (a reply or chat), standalone |
 | `planning` | spontaneous, planned |
 | `reach` | one, many |

@@ -23,6 +23,8 @@ export const SECTION_FOR = {
   Legislation: "Legal texts",
 };
 const WRITING_FOR = Object.fromEntries(Object.entries(SECTION_FOR).map(([k, v]) => [v.toLowerCase(), k]));
+const KIND_NAME = /^[A-Z][A-Za-z]+$/;
+const SECTIONS = new Set(["summary", "scope", "everywhere", "marks", "words", "never", "examples", "terms"]);
 
 const FACET_WORDS = {
   contact: { close: "to people I know well", occasional: "to people I deal with now and then", distant: "to people I rarely deal with" },
@@ -78,7 +80,8 @@ function lineOf(s, { tags }) {
   if (!/[.!?:)"”'’]$/.test(text)) text += ".";
   let out = `- **${word}** ${text}`;
   if (s.said) out += " (said)";
-  if (tags && s.dimension && s.dimension !== "rule") out += ` {${s.dimension}${s.value ? `=${s.value}` : ""}}`;
+  // A closed value is data, not a label: it is kept even where labels are left out (the Summary).
+  if (s.dimension && s.dimension !== "rule" && (tags || s.value)) out += ` {${s.dimension}${s.value ? `=${s.value}` : ""}}`;
   return out;
 }
 
@@ -219,7 +222,8 @@ export function toIdiolect(source) {
       for (const sub of s.subsections) examples.push({ heading: sub.heading, text: sub.text.trim() });
       continue;
     }
-    const writing = WRITING_FOR[key];
+    // A listed kind (## Email), or any other one-word heading naming a kind (## TechArticle).
+    const writing = WRITING_FOR[key] ?? (KIND_NAME.test(s.heading) && !SECTIONS.has(key) ? s.heading : undefined);
     for (const container of [s, ...s.subsections]) {
       const where = {};
       if (writing) where.writing = writing;

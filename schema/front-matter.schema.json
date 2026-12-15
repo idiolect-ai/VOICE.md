@@ -5,12 +5,18 @@
   "type": "object",
   "properties": {
     "voice": {
-      "type": [
-        "string",
-        "number"
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^0\\.[0-9]+$"
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 1
+        }
       ],
-      "pattern": "^0\\.[0-9]+$",
-      "description": "Spec version. A plain YAML 0.3 is a number; readers compare it as text."
+      "description": "Spec version, 0.x. A plain YAML 0.3 is a number; readers compare it as text."
     },
     "kind": {
       "enum": [

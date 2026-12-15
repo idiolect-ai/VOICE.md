@@ -131,10 +131,15 @@ export function check(source) {
 }
 
 function validate(rule, value) {
-  // A type list (voice: string or number) accepts any listed type; the pattern reads it as text.
-  if (Array.isArray(rule.type)) {
-    if (!rule.type.includes(typeof value)) return `must be ${rule.type.join(" or ")}`;
-    if (rule.pattern && !new RegExp(rule.pattern).test(String(value))) return `"${value}" does not match ${rule.pattern}`;
+  // anyOf (voice: text or a number): valid when any branch is.
+  if (rule.anyOf) {
+    const bad = rule.anyOf.map((branch) => validate(branch, value));
+    return bad.includes(null) ? null : `"${value}" is not a 0.x version`;
+  }
+  if (rule.type === "number") {
+    if (typeof value !== "number") return "must be a number";
+    if (rule.minimum !== undefined && value < rule.minimum) return `must be at least ${rule.minimum}`;
+    if (rule.exclusiveMaximum !== undefined && value >= rule.exclusiveMaximum) return `must be below ${rule.exclusiveMaximum}`;
     return null;
   }
   if (rule.enum && !rule.enum.includes(value)) return `must be one of ${rule.enum.join(", ")}`;
