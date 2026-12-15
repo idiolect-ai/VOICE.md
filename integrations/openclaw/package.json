@@ -1,6 +1,6 @@
 {
   "name": "openclaw-voicemd",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Loads VOICE.md from your OpenClaw workspace, so messages your agent sends as you sound like you.",
   "type": "module",
   "license": "Apache-2.0",
@@ -11,7 +11,7 @@
   },
   "files": ["index.js", "voice.js", "openclaw.plugin.json", "README.md"],
   "dependencies": {
-    "voicemd": "^0.2.0"
+    "voicemd": "^0.3.0"
   },
   "peerDependencies": {
     "openclaw": ">=2026.12.11"
