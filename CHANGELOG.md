@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0 (15 December 2026)
 
 For hosts that load VOICE.md from an agent's own workspace, such as OpenClaw.
 
@@ -11,6 +11,8 @@ For hosts that load VOICE.md from an agent's own workspace, such as OpenClaw.
 - `voice.md` in lower case: readers MAY accept it (was SHOULD).
 - Lines are instructions to the writer; the third-person example is fixed; readers read **Prefer** as *Usually* (section 3.3).
 - A correction replaces the line it overrides instead of adding a conflicting one (section 4).
+
+Not in this release: the known gaps that the 0.1.0 notes planned for 0.2. They are still open.
 
 ## 0.1.0 (12 December 2026)
 

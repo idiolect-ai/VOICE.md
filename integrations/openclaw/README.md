@@ -5,7 +5,7 @@ This plugin makes them sound like you: it loads `VOICE.md` from your workspace i
 chats, so the agent follows how you write when it writes as you, and not in its own replies.
 
 ```bash
-openclaw plugins install openclaw-voicemd
+openclaw plugins install npm:openclaw-voicemd
 openclaw plugins enable voicemd
 ```
 
