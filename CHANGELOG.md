@@ -4,7 +4,7 @@
 
 Evidence, refresh and forward compatibility: what a tool that keeps a file current needs, without asking more of a hand-written file. Every 0.2 file stays valid.
 
-- **Evidence apart from strength** (section 7). Statements gain `evidence` (pieces checked, support, against), `measure` (a rate with its unit and spread) and `confirmed` (observed, then agreed by the person). Strength says how to apply a line; evidence says how much writing it rests on. Counts, never a tool's own confidence score, so files from different tools compare.
+- **Evidence apart from strength** (section 7). Statements gain `evidence` (pieces checked, support, against), `measure` (a rate with its unit and spread) and `confirmed` (observed, then agreed by the person). Strength says how to apply a line; evidence says how much writing it rests on. Counts, never a tool's own confidence score, so files from different tools compare; a tool gives only the counts it made.
 - **Closed values** (sections 3.3, 6, 7): `{contractions=full}` in Markdown and `value` in JSON. The checker warns about a value outside the vocabulary's set. Planned in 0.1.
 - **Refresh is a protocol** (section 3.5): GET answers `text/markdown` with an `ETag`; optional Bearer token, never in the file; `410 Gone` means stop using the copy. The JSON form is served from the same URL with `Accept: application/json`.
 - **`edit`** front matter field: where the person sees, edits and deletes every line, and where corrections go (sections 4 and 5).
