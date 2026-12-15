@@ -1,7 +1,7 @@
 // Turns an Idiolect document (schema/idiolect.schema.json) into a VOICE.md, and a VOICE.md back
 // into an Idiolect document.
 import { vocabulary } from "./check.js";
-import { parse } from "./parse.js";
+import { parse, VERSION } from "./parse.js";
 
 export const SECTION_FOR = {
   EmailMessage: "Email",
@@ -78,7 +78,7 @@ function lineOf(s, { tags }) {
   if (!/[.!?:)"”'’]$/.test(text)) text += ".";
   let out = `- **${word}** ${text}`;
   if (s.said) out += " (said)";
-  if (tags && s.dimension && s.dimension !== "rule") out += ` {${s.dimension}}`;
+  if (tags && s.dimension && s.dimension !== "rule") out += ` {${s.dimension}${s.value ? `=${s.value}` : ""}}`;
   return out;
 }
 
@@ -114,13 +114,14 @@ function dedupe(statements) {
 export function render(doc, { tags = true } = {}) {
   const statements = dedupe(doc.statements ?? []);
   const out = [];
-  const fm = [`voice: ${doc.idiolect ?? "0.1"}`];
+  const fm = [`voice: ${doc.idiolect ?? VERSION}`];
   if (doc.kind) fm.push(`kind: ${doc.kind}`);
   if (doc.name) fm.push(`name: ${doc.name}`);
   if (doc.languages?.length) fm.push(`languages: [${doc.languages.join(", ")}]`);
   if (doc.updated) fm.push(`updated: ${doc.updated}`);
   if (doc.source) fm.push(`source: ${doc.source}`);
   if (doc.refresh) fm.push(`refresh: ${doc.refresh}`);
+  if (doc.edit) fm.push(`edit: ${doc.edit}`);
   if (doc.terms) fm.push(`terms: ${doc.terms}`);
   for (const [k, v] of Object.entries(doc)) {
     if (k.startsWith("x-")) fm.push(`${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`);
@@ -207,7 +208,7 @@ export function toIdiolect(source) {
   const p = parse(source);
   const fm = p.frontMatter ?? {};
   const doc = { idiolect: String(fm.voice ?? "0.1") };
-  for (const k of ["kind", "name", "languages", "updated", "source", "refresh", "terms"]) if (fm[k] != null) doc[k] = fm[k];
+  for (const k of ["kind", "name", "languages", "updated", "source", "refresh", "edit", "terms"]) if (fm[k] != null) doc[k] = fm[k];
   for (const [k, v] of Object.entries(fm)) if (k.startsWith("x-")) doc[k] = v;
   doc.statements = [];
   const examples = [];
@@ -228,6 +229,7 @@ export function toIdiolect(source) {
         const st = { strength: l.strength, text: l.text };
         if (l.said) st.said = true;
         if (l.dimension) st.dimension = l.dimension;
+        if (l.value) st.value = l.value;
         if (Object.keys(where).length) st.where = { ...where };
         doc.statements.push(st);
       }

@@ -189,3 +189,40 @@ test("fit: never goes over the cap", () => {
   assert.ok(r.chars <= 300);
   assert.match(r.text, /^# T/);
 });
+
+test("0.3: {dimension=value} tags round-trip, and a value outside the closed set warns", () => {
+  assert.deepEqual(parseLine("- **Always** write in full. {contractions=full}"), {
+    strength: "always", explicit: true, text: "write in full.", said: false, dimension: "contractions", value: "full",
+  });
+  const md = render({ statements: [{ strength: "usually", text: "write in full", dimension: "contractions", value: "full" }] });
+  assert.match(md, /^voice: 0\.3$/m);
+  assert.match(md, /\{contractions=full\}/);
+  assert.equal(toIdiolect(md).statements[0].value, "full");
+  const bad = check("# T\n\nUse this.\n\n## Marks\n\n- **Always** write in full. {contractions=fully}\n");
+  assert.ok(bad.warnings.some((w) => /contractions=fully/.test(w.message)));
+});
+
+test("0.3: edit and refresh carry through render and read back", () => {
+  const md = render({ statements: [{ strength: "always", text: "plain words" }], refresh: "https://x.example/v.md", edit: "https://x.example/p" });
+  const back = toIdiolect(md);
+  assert.equal(back.refresh, "https://x.example/v.md");
+  assert.equal(back.edit, "https://x.example/p");
+  assert.deepEqual(check(md).errors, []);
+});
+
+test("0.3: a numeric voice version, as a YAML 1.2 parser returns it, is accepted", async () => {
+  const { readFileSync: read } = await import("node:fs");
+  const schema = JSON.parse(read(new URL("../schema/front-matter.schema.json", import.meta.url)));
+  assert.deepEqual(schema.properties.voice.type, ["string", "number"]);
+  assert.equal(schema.additionalProperties, undefined, "schemas stay open for forward compatibility");
+});
+
+test("0.3: the document schema takes dimensions from the vocabulary, not a copy of it", async () => {
+  const { readFileSync: read } = await import("node:fs");
+  const schema = JSON.parse(read(new URL("../schema/idiolect.schema.json", import.meta.url)));
+  const re = new RegExp(schema.$defs.statement.properties.dimension.pattern);
+  for (const d of vocabulary.dimensions) assert.ok(re.test(d.id), d.id);
+  assert.ok(re.test("x-acme-tone-shift"));
+  assert.ok(!re.test("Tone"));
+  for (const field of ["evidence", "measure", "confirmed", "value"]) assert.ok(schema.$defs.statement.properties[field], field);
+});

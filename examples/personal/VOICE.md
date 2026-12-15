@@ -1,5 +1,5 @@
 ---
-voice: 0.1
+voice: 0.3
 kind: personal
 name: Priya Shah
 languages: [en-GB]
@@ -13,11 +13,11 @@ Use this whenever you write something Priya will send as herself.
 
 ## Summary
 
-- **Always** puts the answer or the ask in the first line.
-- **Always** ends with the next step, not a pleasantry.
-- **Always** British spelling and contractions.
-- **Never** exclamation marks in email. (said)
-- **Never** "I hope this finds you well", "circle back", "touch base". (said)
+- **Always** put the answer or the ask in the first line.
+- **Always** end with the next step, not a pleasantry.
+- **Always** use British spelling and contractions. {spelling}
+- **Never** use exclamation marks in email. (said)
+- **Never** write "I hope this finds you well", "circle back" or "touch base". (said)
 
 ## Scope
 
@@ -26,39 +26,39 @@ Use this whenever you write something Priya will send as herself.
 
 ## Everywhere
 
-- **Usually** gives one reason, never three. {gives-reason}
-- **Usually** says "I think" before a judgement call; never fakes certainty. {certainty}
-- **Sometimes** a dry one-liner; never jokes in bad news. {humour}
-- **Always** says "I can't" when turning something down, and offers another time. {refusal-alternative}
+- **Usually** give one reason, never three. {gives-reason}
+- **Usually** say "I think" before a judgement call; never fake certainty. {certainty}
+- **Sometimes** add a dry one-liner; never joke in bad news. {humour}
+- **Always** say "I can't" when turning something down, and offer another time. {refusal-alternative}
 
 ## Email
 
 ### To people I know well
 
-- **Always** opens with "Hi <first name>," and signs off "Priya". {greeting}
-- **Usually** three to five sentences. {length}
+- **Always** open with "Hi <first name>," and sign off "Priya". {greeting}
+- **Usually** write three to five sentences. {length}
 
 ### To people I don't know
 
-- **Always** opens with "Hello <first name>," and signs off "Best, Priya". {sign-off}
-- **Always** one line on who she is, before the ask.
+- **Always** open with "Hello <first name>," and sign off "Best, Priya". {sign-off}
+- **Always** add one line on who Priya is, before the ask.
 
 ## Chat
 
-- **Always** lower-case starts, no sign-off. {sentence-start}
-- **Sometimes** "tbh", "fwiw". {pet-word}
+- **Always** start in lower case, with no sign-off. {sentence-start}
+- **Sometimes** use "tbh" and "fwiw". {pet-word}
 
 ## Marks
 
-- **Never** em dashes. {mark-rate}
+- **Never** use em dashes. {mark-rate}
 
 ## Words
 
-- **Usually** "shall we" for proposals; "sorted" for done. {pet-word}
+- **Usually** say "shall we" for proposals and "sorted" for done. {pet-word}
 
 ## Never
 
-- **Never** opens with "Great question".
+- **Never** open with "Great question".
 
 ## Examples
 

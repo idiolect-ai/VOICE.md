@@ -1,13 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:voicemd:front-matter:0.1",
+  "$id": "https://raw.githubusercontent.com/moshpit-labs/VOICE.md/v0.3.0/schema/front-matter.schema.json",
   "title": "VOICE.md front matter",
   "type": "object",
   "properties": {
     "voice": {
-      "type": "string",
+      "type": [
+        "string",
+        "number"
+      ],
       "pattern": "^0\\.[0-9]+$",
-      "description": "Spec version."
+      "description": "Spec version. A plain YAML 0.3 is a number; readers compare it as text."
     },
     "kind": {
       "enum": [
@@ -28,7 +31,8 @@
     },
     "updated": {
       "type": "string",
-      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "A date, YYYY-MM-DD. Under the YAML 1.2 core schema it is text; readers that get a date object read it as that date."
     },
     "source": {
       "type": "string",
@@ -36,7 +40,8 @@
     },
     "refresh": {
       "type": "string",
-      "pattern": "^https://"
+      "pattern": "^https://",
+      "description": "Where to get the current file: an HTTPS GET that answers text/markdown (section 3.5)."
     },
     "terms": {
       "enum": [
@@ -47,10 +52,15 @@
         "none"
       ],
       "description": "identity.txt consent values. Missing means prompt-only."
+    },
+    "edit": {
+      "type": "string",
+      "pattern": "^https://",
+      "description": "Where the person sees, edits and deletes every line, and where corrections go (section 4)."
     }
   },
   "patternProperties": {
     "^x-[a-z0-9]+(-[a-z0-9]+)*$": {}
   },
-  "additionalProperties": false
+  "description": "VOICE.md front matter, read with the YAML 1.2 core schema. Open: readers ignore fields they do not know; the checker warns about them."
 }

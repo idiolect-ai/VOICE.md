@@ -10,12 +10,12 @@ An agent that drafts your email, your Slack reply or your PR description should 
 Use this whenever you write something Priya will send as herself.
 
 ## Summary
-- **Always** puts the answer or the ask in the first line.
-- **Never** exclamation marks in email. (said)
+- **Always** put the answer or the ask in the first line.
+- **Never** use exclamation marks in email. (said)
 
 ## Email
 ### To people I don't know
-- **Always** opens with "Hello <first name>," and signs off "Best, Priya".
+- **Always** open with "Hello <first name>," and sign off "Best, Priya".
 ```
 
 **[Get yours](GET-YOURS.md)**: from Idiolect AI in one message, by letting any agent interview you, or by hand from the [template](templates/VOICE.md). Then add one line to your `AGENTS.md` or `CLAUDE.md`:
