@@ -33,7 +33,8 @@ current. To use it that way instead of a saved file:
 - **An agent with Idiolect AI connected** can read the current file each time it writes: tell it
   to call `view_writing_profile` with `format: voice_md` instead of reading ~/VOICE.md.
 - **A tool that can fetch** can get the current file from the `refresh` link in the file's front
-  matter, with an Idiolect AI API key ([SPEC §3.5](SPEC.md#35-refresh)).
+  matter, with an Idiolect AI API key ([SPEC §3.5](SPEC.md#35-refresh)). If you turn on Public
+  for your Voice Card in Idiolect AI, the same link works without a key, for anyone who has it.
 
 ## 2. Let any agent interview you
 
