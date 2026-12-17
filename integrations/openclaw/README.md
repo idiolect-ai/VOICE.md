@@ -10,7 +10,7 @@ openclaw plugins enable voicemd
 ```
 
 Then put your `VOICE.md` in the workspace root (`~/.openclaw/workspace/VOICE.md`), next to
-`USER.md`. No file, no change. [Get yours](https://github.com/moshpit-labs/VOICE.md/blob/main/GET-YOURS.md)
+`USER.md`. No file, no change. [Get yours](https://github.com/idiolect-ai/VOICE.md/blob/main/GET-YOURS.md)
 by hand, from an interview with any agent, or from a tool that learns how you write.
 
 ## What it does

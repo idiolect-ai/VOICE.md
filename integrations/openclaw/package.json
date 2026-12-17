@@ -6,7 +6,7 @@
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/moshpit-labs/VOICE.md.git",
+    "url": "git+https://github.com/idiolect-ai/VOICE.md.git",
     "directory": "integrations/openclaw"
   },
   "files": ["index.js", "voice.js", "openclaw.plugin.json", "README.md"],
