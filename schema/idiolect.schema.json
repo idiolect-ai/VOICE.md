@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/moshpit-labs/VOICE.md/v0.3.0/schema/idiolect.schema.json",
+  "$id": "https://raw.githubusercontent.com/idiolect-ai/VOICE.md/v0.3.0/schema/idiolect.schema.json",
   "title": "Idiolect document",
   "description": "The structured form of a VOICE.md: how one person or team writes, as statements on named dimensions. Tools exchange this; agents read the Markdown rendering. Open for forward compatibility: readers ignore what they do not know (section 9).",
   "type": "object",

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/moshpit-labs/VOICE.md/v0.3.0/schema/front-matter.schema.json",
+  "$id": "https://raw.githubusercontent.com/idiolect-ai/VOICE.md/v0.3.0/schema/front-matter.schema.json",
   "title": "VOICE.md front matter",
   "type": "object",
   "properties": {
