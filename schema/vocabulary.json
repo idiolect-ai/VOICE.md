@@ -1,5 +1,5 @@
 {
-  "$id": "https://raw.githubusercontent.com/idiolect-ai/VOICE.md/v0.3.0/schema/vocabulary.json",
+  "$id": "https://raw.githubusercontent.com/moshpit-labs/VOICE.md/v0.3.0/schema/vocabulary.json",
   "version": "0.3",
   "description": "The Idiolect vocabulary: named dimensions of how one person writes. A VOICE.md line or an Idiolect document statement MAY name the dimension it describes.",
   "coverage_note": "coverage = share of 5,329 real writing profiles (Idiolect AI, 12 December 2026) that hold at least one line on this dimension, counted in the profile part where it is most common, so it is a lower bound. It shows which dimensions real writers need, not how often each appears in text. A null coverage means the dimension comes from hand-written files and has not been measured in profiles yet.",
