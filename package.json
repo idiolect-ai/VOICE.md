@@ -1,7 +1,7 @@
 {
   "name": "voicemd",
-  "version": "0.3.0",
-  "description": "Read, check and write VOICE.md: the open format for how a person or team writes, for AI agents that write as them.",
+  "version": "0.4.0",
+  "description": "Read, check and write VOICE.md: the open format for agents writing on behalf of people, teams, brands and clients.",
   "type": "module",
   "bin": {
     "voicemd": "bin/voicemd.js"
@@ -14,6 +14,8 @@
     "bin",
     "src",
     "schema",
+    "examples",
+    "CHANGELOG.md",
     "SPEC.md",
     "LICENSE",
     "LICENSE-SPEC"

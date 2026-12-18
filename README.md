@@ -1,8 +1,10 @@
 # VOICE.md
 
-**The open format for how a person writes, for AI agents that write as them.**
+**One Markdown file for the voice an agent writes in.**
 
-An agent that drafts your email, your Slack reply or your PR description should sound like you. VOICE.md is one plain Markdown file that tells it how: your rules, your habits, your words, and the things you never write. Any agent can read it. You own it.
+A founder's email, a company announcement and a client's support reply can come from the same desk. Each has its own voice. VOICE.md tells the agent whose voice to use, which writing it covers and which rules to follow.
+
+The person or entity represented is the **principal**. Keep a personal file for your own writing and a team file for a shared voice. A file can describe a product, an office or even [the stone that signs a garden’s notices](examples/brand/VOICE.md). Permission to speak for someone comes separately.
 
 ```markdown
 # Priya's voice
@@ -34,7 +36,7 @@ A file is a snapshot of how you write on the day it was made. If you want it to 
 | [`schema/vocabulary.json`](schema/vocabulary.json) | The Idiolect vocabulary: 62 named dimensions of how a person writes, with how many of 5,329 real writing profiles use each |
 | [`schema/idiolect.schema.json`](schema/idiolect.schema.json) | The Idiolect document: the JSON form tools exchange |
 | [`schema/front-matter.schema.json`](schema/front-matter.schema.json) | The front matter fields |
-| [`examples/`](examples) | A personal and a team file |
+| [`examples/`](examples) | Personal, team and scoped brand examples |
 | [`src/`](src), [`bin/`](bin) | A reader, checker and generator with no dependencies |
 | [`adapters/`](adapters) | Exporters from tools that learn a voice to the Idiolect document |
 | [`test/conformance/`](test/conformance) | Files every checker must accept and reject |
@@ -44,7 +46,7 @@ A file is a snapshot of how you write on the day it was made. If you want it to 
 
 ```bash
 npx voicemd check VOICE.md            # check a file against the spec
-npx voicemd summary VOICE.md          # print the Summary, for slots with a size cap
+npx voicemd summary VOICE.md          # extract style after checking scope and terms
 npx voicemd fit VOICE.md              # shorten a file to a host's cap (--max-chars, default 4000)
 npx voicemd json VOICE.md             # read a file into an Idiolect document
 npx voicemd render idiolect.json      # write a VOICE.md from an Idiolect document
@@ -59,4 +61,4 @@ Hand-written voice files mix hard rules ("never use em dashes") with loose habit
 
 ## Status
 
-Version 0.3, draft. Changes come as pull requests with a rationale and at least one real file or coverage figure that needs them. The spec text is CC BY 4.0 ([LICENSE-SPEC](LICENSE-SPEC)); the code is Apache-2.0 ([LICENSE](LICENSE)). Started by [Idiolect AI](https://idiolect.app); anyone may write, read or generate VOICE.md files.
+Version 0.4. See the [changelog](CHANGELOG.md) for compatibility notes. Changes come as pull requests with a rationale and at least one real file or coverage figure that needs them. The spec text is CC BY 4.0 ([LICENSE-SPEC](LICENSE-SPEC)); the code is Apache-2.0 ([LICENSE](LICENSE)). Started by [Idiolect AI](https://idiolect.app); anyone may write, read or generate VOICE.md files.

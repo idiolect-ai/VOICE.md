@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/moshpit-labs/VOICE.md/v0.3.0/schema/front-matter.schema.json",
+  "$id": "https://raw.githubusercontent.com/idiolect-ai/VOICE.md/v0.4.0/schema/front-matter.schema.json",
   "title": "VOICE.md front matter",
   "type": "object",
   "properties": {
@@ -19,12 +19,14 @@
       "description": "Spec version, 0.x. A plain YAML 0.3 is a number; readers compare it as text."
     },
     "kind": {
+      "description": "Discovery and trust context. A shared brand, client or project uses team.",
       "enum": [
         "personal",
         "team"
       ]
     },
     "name": {
+      "description": "The principal whose voice the file describes.",
       "type": "string",
       "minLength": 1
     },

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/moshpit-labs/VOICE.md/v0.3.0/schema/idiolect.schema.json",
+  "$id": "https://raw.githubusercontent.com/idiolect-ai/VOICE.md/v0.4.0/schema/idiolect.schema.json",
   "title": "Idiolect document",
-  "description": "The structured form of a VOICE.md: how one person or team writes, as statements on named dimensions. Tools exchange this; agents read the Markdown rendering. Open for forward compatibility: readers ignore what they do not know (section 9).",
+  "description": "The structured form of a VOICE.md: how a principal writes, as statements on named dimensions. Tools exchange this; agents read the Markdown rendering. Open for forward compatibility: readers ignore what they do not know (section 9).",
   "type": "object",
   "required": [
     "idiolect",
@@ -24,12 +24,14 @@
       "description": "Spec version, 0.x. A plain YAML 0.3 is a number; readers compare it as text."
     },
     "kind": {
+      "description": "Discovery and trust context. A shared brand, client or project uses team.",
       "enum": [
         "personal",
         "team"
       ]
     },
     "name": {
+      "description": "The principal whose voice the file describes.",
       "type": "string"
     },
     "languages": {
@@ -61,9 +63,25 @@
         "none"
       ]
     },
+    "title": {
+      "type": "string",
+      "description": "Original Markdown title without the heading marker."
+    },
+    "use": {
+      "type": "string",
+      "description": "Authored instructions under the title defining when this voice applies."
+    },
+    "termsText": {
+      "type": "string",
+      "description": "Markdown body of the Terms section, including any restrictions."
+    },
     "scope": {
       "type": "object",
       "properties": {
+        "text": {
+          "type": "string",
+          "description": "Scope expressed as free-form Markdown, including subheadings."
+        },
         "covers": {
           "type": "array",
           "items": {

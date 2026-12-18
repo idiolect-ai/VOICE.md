@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 (18 December 2026)
+
+The principal is whoever the writing represents. A founder, company, client or fictional speaker can each have a distinct voice. Existing personal and team files still work.
+
+- The Markdown and JSON converter now preserves the title, use instructions, scope and terms. Older converters may lose these restrictions.
+- Shortened copies keep the identity and restrictions together. When these alone exceed the limit, `fit` returns empty text and the CLI exits with status 1. Hosts should omit the voice or link to the full file.
+- The new garden example shows how to restrict a shared voice to visitor notices. A file never grants permission to speak for someone.
+
 ## 0.3.0 (15 December 2026)
 
 Evidence, refresh and forward compatibility: what a tool that keeps a file current needs, without asking more of a hand-written file. Every 0.2 file stays valid.
