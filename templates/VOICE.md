@@ -1,5 +1,5 @@
 ---
-voice: 0.3
+voice: 0.4
 kind: personal
 name: Your Name
 languages: [en-GB]

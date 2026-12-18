@@ -61,4 +61,4 @@ Hand-written voice files mix hard rules ("never use em dashes") with loose habit
 
 ## Status
 
-Version 0.4 is an unreleased draft. Run `node bin/voicemd.js` from this checkout to try it. Changes come as pull requests with a rationale and at least one real file or coverage figure that needs them. The spec text is CC BY 4.0 ([LICENSE-SPEC](LICENSE-SPEC)); the code is Apache-2.0 ([LICENSE](LICENSE)). Started by [Idiolect AI](https://idiolect.app); anyone may write, read or generate VOICE.md files.
+Version 0.4. See the [changelog](CHANGELOG.md) for compatibility notes. Changes come as pull requests with a rationale and at least one real file or coverage figure that needs them. The spec text is CC BY 4.0 ([LICENSE-SPEC](LICENSE-SPEC)); the code is Apache-2.0 ([LICENSE](LICENSE)). Started by [Idiolect AI](https://idiolect.app); anyone may write, read or generate VOICE.md files.

@@ -1,6 +1,6 @@
 # VOICE.md and the Idiolect vocabulary, version 0.4
 
-Unreleased draft for review, 18 December 2026. Spec text and examples: CC BY 4.0. Code: Apache-2.0.
+Version 0.4, 18 December 2026. Spec text and examples: CC BY 4.0. Code: Apache-2.0.
 
 ## 1. What this is
 
