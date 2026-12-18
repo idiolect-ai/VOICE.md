@@ -18,6 +18,10 @@ const maxChars = () => {
 const fitted = (text, limit) => {
   if (limit === null) return text;
   const r = fit(text, { maxChars: limit });
+  if (r.fitted && !r.text) {
+    console.error("Voice identity and restrictions exceed the character limit. No voice emitted.");
+    process.exit(1);
+  }
   if (r.fitted) console.error(`fitted ${r.original} characters into ${r.chars} (limit ${limit})`);
   return r.text;
 };
@@ -25,9 +29,9 @@ const fitted = (text, limit) => {
 const help = `voicemd: read, check and write VOICE.md files
 
   voicemd check <file...>        check files against the spec (exit 1 on errors)
-  voicemd summary <file>         print the ## Summary, for slots with a size cap
+  voicemd summary <file>         extract style after checking scope and terms
   voicemd fit <file>             print the file shortened to a host's size cap,
-                 [--max-chars N] keeping Summary and rules first (default 4000)
+                 [--max-chars N] preserving scope and terms (default 4000)
   voicemd render <idiolect.json> print a VOICE.md from an Idiolect document
                  [--no-tags]     leave out {dimension} tags
                  [--max-chars N] shorten it to fit a host's size cap

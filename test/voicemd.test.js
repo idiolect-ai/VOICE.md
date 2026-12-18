@@ -187,14 +187,14 @@ test("fit: an example is kept whole or dropped", () => {
 test("fit: never goes over the cap", () => {
   const r = fit(`# T\n\n${"x".repeat(5000)}\n`, { maxChars: 300 });
   assert.ok(r.chars <= 300);
-  assert.match(r.text, /^# T/);
+  assert.equal(r.text, "", "omit the voice rather than cut a use restriction");
 });
 
 test("0.3: {dimension=value} tags round-trip, and a value outside the closed set warns", () => {
   assert.deepEqual(parseLine("- **Always** write in full. {contractions=full}"), {
     strength: "always", explicit: true, text: "write in full.", said: false, dimension: "contractions", value: "full",
   });
-  const md = render({ statements: [{ strength: "usually", text: "write in full", dimension: "contractions", value: "full" }] });
+  const md = render({ idiolect: "0.3", statements: [{ strength: "usually", text: "write in full", dimension: "contractions", value: "full" }] });
   assert.match(md, /^voice: 0\.3$/m);
   assert.match(md, /\{contractions=full\}/);
   assert.equal(toIdiolect(md).statements[0].value, "full");

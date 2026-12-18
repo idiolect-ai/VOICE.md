@@ -3,8 +3,8 @@ import { parse } from "./parse.js";
 
 // Order to keep sections in when space runs out. Kinds of writing and other sections come next,
 // in file order; examples and terms go last.
-const KEEP_FIRST = ["summary", "never", "everywhere", "marks", "words", "scope"];
-const KEEP_LAST = ["examples", "terms"];
+const KEEP_FIRST = ["summary", "never", "everywhere", "marks", "words"];
+const KEEP_LAST = ["examples"];
 // Within a section: rules the person stated, then rules, then tendencies, then other text.
 const LINE_RANK = { said: 0, always: 1, never: 1, usually: 2, prefer: 2, sometimes: 3, text: 4 };
 
@@ -73,9 +73,9 @@ function unitRank(first, heading) {
 
 /**
  * Returns `{ text, fitted, chars, original }`. A file within `maxChars` comes back unchanged.
- * A longer one keeps its front matter (when small), title and use line, then whole sections and
+ * A longer one keeps its front matter, title, use line, scope and terms, then whole sections and
  * lines in priority order while they fit, written back in file order. Lengths count UTF-16 code
- * units, as JavaScript hosts measure them, so the result also fits a code-point limit.
+ * units. If the required context alone exceeds the cap, text is empty.
  */
 export function fit(source, { maxChars = 4000 } = {}) {
   const text = source.replace(/\r\n?/g, "\n").replace(/^﻿/, "");
@@ -86,16 +86,18 @@ export function fit(source, { maxChars = 4000 } = {}) {
   const at = (n) => all[n - 1];
   const firstSection = doc.sections[0]?.line ?? all.length + 1;
 
-  let head = all.slice(0, firstSection - 1).join("\n").trim();
-  if (head.length > maxChars / 10 && doc.titleLine) {
-    head = [at(doc.titleLine), doc.use].filter(Boolean).join("\n\n");
-  }
+  const head = all.slice(0, firstSection - 1).join("\n").trim();
 
   const blocks = [];
+  // Scope and terms constrain the entire file. Keep them intact or omit the voice.
   doc.sections.forEach((s, index) => {
     const end = (doc.sections[index + 1]?.line ?? all.length + 1) - 1;
     const ownEnd = (s.subsections[0]?.line ?? end + 1) - 1;
     const heading = s.heading.toLowerCase();
+    if (heading === "scope" || heading === "terms") {
+      blocks.push({ required: all.slice(s.line - 1, end).join("\n").trimEnd() });
+      return;
+    }
     const section = {
       heading: at(s.line),
       rank: sectionRank(s.heading, index),
@@ -113,6 +115,10 @@ export function fit(source, { maxChars = 4000 } = {}) {
   const render = () => {
     const out = [head];
     for (const b of blocks) {
+      if (b.required) {
+        out.push(b.required);
+        continue;
+      }
       const own = b.units.filter((u) => kept.has(u));
       const subs = b.subs.filter((sub) => sub.units.some((u) => kept.has(u)));
       if (!own.length && !subs.length) continue;
@@ -122,7 +128,10 @@ export function fit(source, { maxChars = 4000 } = {}) {
     return `${out.filter(Boolean).join("\n\n")}\n`;
   };
 
-  const ordered = [...blocks].sort((a, b) => a.rank - b.rank);
+  if (render().length > maxChars) {
+    return { text: "", fitted: true, chars: 0, original: text.length };
+  }
+  const ordered = blocks.filter((block) => !block.required).sort((a, b) => a.rank - b.rank);
   for (const b of ordered) {
     const groups = [b.units, ...b.subs.map((sub) => sub.units)];
     const whole = groups.flat();
@@ -137,11 +146,6 @@ export function fit(source, { maxChars = 4000 } = {}) {
     }
   }
 
-  let result = render();
-  if (result.length > maxChars) {
-    let cut = result.slice(0, maxChars - 1);
-    if (/[\uD800-\uDBFF]$/.test(cut)) cut = cut.slice(0, -1); // never split an emoji
-    result = `${cut.trimEnd()}\n`;
-  }
+  const result = render();
   return { text: result, fitted: true, chars: result.length, original: text.length };
 }

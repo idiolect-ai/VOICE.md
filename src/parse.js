@@ -9,7 +9,7 @@ const SAID = /\s*\(said\)\s*$/i;
 const DIMENSION = /\s*\{([a-z][a-z0-9-]*)(?:=([^{}=]+))?\}\s*$/;
 
 /** The spec version this library reads and writes. */
-export const VERSION = "0.3";
+export const VERSION = "0.4";
 
 /** Parses the small YAML subset front matter uses: `key: value`, `[a, b]`, `{k: v}`, comments. */
 export function parseFrontMatter(block) {
@@ -53,7 +53,8 @@ function stripComment(line) {
   for (let i = 0; i < line.length; i++) {
     const c = line[i];
     if (quote) {
-      if (c === quote) quote = null;
+      if (quote === '"' && c === "\\") i++;
+      else if (c === quote) quote = null;
     } else if (c === '"' || c === "'") quote = c;
     else if (c === "#" && (i === 0 || /\s/.test(line[i - 1]))) return line.slice(0, i);
   }
@@ -100,6 +101,13 @@ function splitTop(s) {
 }
 
 function unquote(v) {
+  if (v.startsWith('"')) {
+    try {
+      return JSON.parse(v);
+    } catch {
+      // Keep accepting legacy quoted strings outside the JSON subset.
+    }
+  }
   if (v.length >= 2 && (v[0] === '"' || v[0] === "'") && v.at(-1) === v[0]) return v.slice(1, -1);
   return v;
 }

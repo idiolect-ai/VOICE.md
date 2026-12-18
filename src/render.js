@@ -113,13 +113,44 @@ function dedupe(statements) {
   });
 }
 
+// Preserve authored Markdown, including subheadings, without inferring scope
+// from natural language. Only the canonical list form has structured entries.
+function readBoundaries(source, parsed, doc) {
+  if (parsed.title) doc.title = parsed.title;
+  if (parsed.use) doc.use = parsed.use;
+  const lines = source.replace(/\r\n?/g, "\n").split("\n");
+  for (const [index, section] of parsed.sections.entries()) {
+    const key = section.heading.toLowerCase();
+    if (key !== "scope" && key !== "terms") continue;
+    const end = parsed.sections[index + 1]?.line ?? lines.length + 1;
+    const body = lines.slice(section.line, end - 1).join("\n").trim();
+    if (!body) continue;
+    if (key === "terms") {
+      doc.termsText = [doc.termsText, body].filter(Boolean).join("\n\n");
+      continue;
+    }
+    const scope = (doc.scope ??= {});
+    const rest = body.split("\n");
+    let count = 0;
+    for (const line of rest) {
+      const entry = line.match(/^- (Covers|Not for): (.+)$/);
+      if (!entry) break;
+      const field = entry[1] === "Covers" ? "covers" : "excludes";
+      (scope[field] ??= []).push(entry[2]);
+      count++;
+    }
+    const text = rest.slice(count).join("\n").trim();
+    if (text) scope.text = [scope.text, text].filter(Boolean).join("\n\n");
+  }
+}
+
 /** Renders an Idiolect document as VOICE.md text. */
 export function render(doc, { tags = true } = {}) {
   const statements = dedupe(doc.statements ?? []);
   const out = [];
   const fm = [`voice: ${doc.idiolect ?? VERSION}`];
   if (doc.kind) fm.push(`kind: ${doc.kind}`);
-  if (doc.name) fm.push(`name: ${doc.name}`);
+  if (doc.name) fm.push(`name: ${JSON.stringify(doc.name)}`);
   if (doc.languages?.length) fm.push(`languages: [${doc.languages.join(", ")}]`);
   if (doc.updated) fm.push(`updated: ${doc.updated}`);
   if (doc.source) fm.push(`source: ${doc.source}`);
@@ -131,11 +162,13 @@ export function render(doc, { tags = true } = {}) {
   }
   out.push("---", ...fm, "---", "");
 
-  const who = doc.name ?? "this person";
-  if (doc.kind === "team") {
-    out.push(`# ${doc.name ?? "Team"} voice`, "", "Use this for anything this project publishes: docs, release notes, PR descriptions and replies in its name.", "");
-  } else {
-    out.push(`# ${doc.name ? `${doc.name}'s` : "My"} voice`, "", `Use this whenever you write something ${who} will send as themselves.`, "");
+  const team = doc.kind === "team";
+  const title = team ? (doc.name ?? "Team") : (doc.name ? `${doc.name}'s` : "My");
+  out.push(`# ${doc.title || `${title} voice`}`, "");
+  if (doc.use) out.push(doc.use, "");
+  else if (!doc.title) {
+    const who = doc.name ?? (team ? "this team" : "this person");
+    out.push(`Use this only when writing on behalf of ${who} within the stated scope.`, "");
   }
 
   const summary = sortLines(statements.filter((s) => !s.where || Object.keys(s.where).length === 0))
@@ -153,10 +186,11 @@ export function render(doc, { tags = true } = {}) {
   // Lines in the Summary are not repeated below it: an agent that loads the file reads both.
   const inSummary = new Set(picked.map((p) => p.statement));
 
-  if (doc.scope?.covers?.length || doc.scope?.excludes?.length) {
+  if (doc.scope?.text || doc.scope?.covers?.length || doc.scope?.excludes?.length) {
     out.push("## Scope", "");
-    if (doc.scope.covers?.length) out.push(`- Covers: ${doc.scope.covers.join(", ")}.`);
-    if (doc.scope.excludes?.length) out.push(`- Not for: ${doc.scope.excludes.join(", ")}.`);
+    for (const entry of doc.scope.covers ?? []) out.push(`- Covers: ${entry}`);
+    for (const entry of doc.scope.excludes ?? []) out.push(`- Not for: ${entry}`);
+    if (doc.scope.text) out.push(doc.scope.text);
     out.push("");
   }
 
@@ -203,6 +237,7 @@ export function render(doc, { tags = true } = {}) {
       out.push(`### ${e.heading ?? (cap([e.where?.writing && SECTION_FOR[e.where.writing], situationHeading(e.where)].filter(Boolean).join(", ")) || "Example")}`, "", e.text.trim(), "");
     }
   }
+  if (doc.termsText) out.push("## Terms", "", doc.termsText, "");
   return `${out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
 }
 
@@ -213,6 +248,7 @@ export function toIdiolect(source) {
   const doc = { idiolect: String(fm.voice ?? "0.1") };
   for (const k of ["kind", "name", "languages", "updated", "source", "refresh", "edit", "terms"]) if (fm[k] != null) doc[k] = fm[k];
   for (const [k, v] of Object.entries(fm)) if (k.startsWith("x-")) doc[k] = v;
+  readBoundaries(source, p, doc);
   doc.statements = [];
   const examples = [];
   for (const s of p.sections) {
